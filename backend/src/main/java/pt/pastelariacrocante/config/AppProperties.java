@@ -85,14 +85,31 @@ public class AppProperties {
     }
 
     public static class Cors {
-        private List<String> allowedOrigins = new ArrayList<>(List.of("http://localhost:5173"));
+        private List<String> allowedOrigins = new ArrayList<>(List.of(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+        ));
 
         public List<String> getAllowedOrigins() {
             return allowedOrigins;
         }
 
         public void setAllowedOrigins(List<String> allowedOrigins) {
-            this.allowedOrigins = allowedOrigins;
+            this.allowedOrigins = new ArrayList<>();
+            if (allowedOrigins == null) {
+                return;
+            }
+            for (String origin : allowedOrigins) {
+                if (origin == null || origin.isBlank()) {
+                    continue;
+                }
+                for (String part : origin.split(",")) {
+                    String trimmed = part.trim();
+                    if (!trimmed.isEmpty() && !this.allowedOrigins.contains(trimmed)) {
+                        this.allowedOrigins.add(trimmed);
+                    }
+                }
+            }
         }
     }
 }

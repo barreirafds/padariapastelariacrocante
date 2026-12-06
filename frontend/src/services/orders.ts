@@ -127,21 +127,25 @@ export async function updateOrder(id: number, payload: ApiOrderBody): Promise<Or
 
 export function apiItemFromOrderItem(item: OrderItem): ApiOrderItem {
   const notes = item.notes.trim();
-  const withQuantity = item.quantity > 0 && item.pricingType !== "UNIT"
-    ? [item.quantity ? `Quantidade: ${item.quantity}` : "", notes].filter(Boolean).join(". ")
-    : notes;
+  const weight = item.finalWeight || item.estimatedWeight;
   if (item.pricingType === "UNIT") {
     return { productId: item.productId, quantity: item.quantity, weightKg: null, notes: notes || null };
   }
   if (item.pricingType === "WEIGHT") {
-    return { productId: item.productId, quantity: null, weightKg: item.estimatedWeight, notes: item.quantity > 1 ? withQuantity || null : notes || null };
+    return {
+      productId: item.productId,
+      quantity: item.quantity > 0 ? item.quantity : null,
+      weightKg: weight,
+      notes: notes || null,
+    };
   }
   const threshold = item.hybridThreshold ?? 5;
-  if (item.estimatedWeight && item.quantity >= threshold) {
-    return { productId: item.productId, quantity: item.quantity, weightKg: item.estimatedWeight, notes: notes || null };
+  if (weight && item.quantity >= threshold) {
+    return { productId: item.productId, quantity: item.quantity, weightKg: weight, notes: notes || null };
   }
-  if (item.estimatedWeight) {
-    return { productId: item.productId, quantity: null, weightKg: item.estimatedWeight, notes: withQuantity || null };
+  if (weight && item.quantity < threshold) {
+    // Below threshold Sonhos must be unit-priced; ignore stray weight.
+    return { productId: item.productId, quantity: item.quantity, weightKg: null, notes: notes || null };
   }
   return { productId: item.productId, quantity: item.quantity, weightKg: null, notes: notes || null };
 }

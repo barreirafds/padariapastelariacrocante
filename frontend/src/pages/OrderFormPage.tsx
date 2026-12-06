@@ -506,22 +506,21 @@ function toApiItem(item: DraftItem, all: DraftItem[]): ApiOrderItem {
   const mode = lineMode(item, all);
   const weight = mode === "WEIGHT" ? decimalWeight(item.finalWeight || itemWeight(item)) : null;
   const baseNotes = item.notes.trim();
-  const counted = item.quantity > 1 ? `Quantidade: ${item.quantity}` : "";
   if (item.pricingType === "WEIGHT") {
     return {
       productId: item.productId,
-      quantity: null,
+      quantity: item.quantity > 0 ? item.quantity : null,
       weightKg: weight,
-      notes: [counted, baseNotes].filter(Boolean).join(". ") || null,
+      notes: baseNotes || null,
     };
   }
   if (item.pricingType === "HYBRID" && mode === "WEIGHT") {
     const threshold = item.hybridThreshold ?? 5;
     return {
       productId: item.productId,
-      quantity: item.quantity >= threshold ? item.quantity : null,
+      quantity: item.quantity >= threshold ? item.quantity : item.quantity,
       weightKg: weight,
-      notes: item.quantity >= threshold ? baseNotes || null : [counted || `Quantidade: ${item.quantity}`, baseNotes].filter(Boolean).join(". ") || null,
+      notes: baseNotes || null,
     };
   }
   return { productId: item.productId, quantity: item.quantity, weightKg: null, notes: baseNotes || null };

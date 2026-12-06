@@ -82,6 +82,22 @@
                 <configuration>
                     <forkCount>1</forkCount>
                     <reuseForks>true</reuseForks>
+                    <!-- Force H2 for tests even when a local Postgres URL is exported. -->
+                    <environmentVariables>
+                        <SPRING_DATASOURCE_URL>jdbc:h2:mem:pastelaria;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE</SPRING_DATASOURCE_URL>
+                        <SPRING_DATASOURCE_USERNAME>sa</SPRING_DATASOURCE_USERNAME>
+                        <SPRING_DATASOURCE_PASSWORD></SPRING_DATASOURCE_PASSWORD>
+                        <ADMIN_USERNAME></ADMIN_USERNAME>
+                        <ADMIN_PASSWORD></ADMIN_PASSWORD>
+                        <ADMIN_NAME></ADMIN_NAME>
+                        <ADMIN_EMAIL></ADMIN_EMAIL>
+                    </environmentVariables>
+                    <systemPropertyVariables>
+                        <spring.datasource.url>jdbc:h2:mem:pastelaria;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE</spring.datasource.url>
+                        <spring.datasource.username>sa</spring.datasource.username>
+                        <spring.datasource.password></spring.datasource.password>
+                        <spring.datasource.driver-class-name>org.h2.Driver</spring.datasource.driver-class-name>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

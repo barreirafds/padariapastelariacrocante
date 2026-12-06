@@ -45,8 +45,16 @@ export async function getSettings(): Promise<AppSettings> {
   return withLocalPrefs(normalizeSettings(data));
 }
 
+function splitMonthDay(value: string | null | undefined, fallbackMonth: number, fallbackDay: number) {
+  const match = String(value ?? "").trim().match(/^(\d{1,2})-(\d{1,2})$/);
+  if (!match) return { month: fallbackMonth, day: fallbackDay };
+  return { month: Number(match[1]), day: Number(match[2]) };
+}
+
 export async function updateSettings(payload: AppSettings): Promise<AppSettings> {
   writePrintPrefs(payload);
+  const start = splitMonthDay(payload.seasonalPeriodStart, 12, 2);
+  const end = splitMonthDay(payload.seasonalPeriodEnd, 12, 21);
   const { data } = await api.put("/settings", {
     businessName: payload.businessName,
     nif: payload.taxNumber,
@@ -57,7 +65,18 @@ export async function updateSettings(payload: AppSettings): Promise<AppSettings>
     depositThreshold: payload.depositThreshold,
     depositPercentage: payload.depositPercentage,
     overdueMinutes: payload.overdueMinutes,
-    address: payload.address,
+    address: payload.address || null,
+    email: payload.email || null,
+    logoUrl: payload.logoUrl,
+    receiptFooter: payload.receiptFooter,
+    orderPrefix: payload.orderNumberPrefix,
+    defaultPrintFormat: payload.printFormat === "MM58" ? "MM58" : payload.printFormat === "MM80" ? "MM80" : "A4",
+    showLogoOnReceipt: payload.showLogoOnReceipt,
+    seasonalOrdersEnabled: payload.seasonalPeriodEnabled,
+    seasonalStartMonth: start.month,
+    seasonalStartDay: start.day,
+    seasonalEndMonth: end.month,
+    seasonalEndDay: end.day,
   });
   return withLocalPrefs(normalizeSettings(data));
 }

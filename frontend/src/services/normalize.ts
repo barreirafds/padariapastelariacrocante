@@ -239,9 +239,14 @@ function normalizeOrderStatus(value: unknown): OrderStatus {
 }
 
 function normalizePaymentStatus(value: unknown): PaymentStatus {
-  const status = str(value).toUpperCase();
-  if (status.includes("PARTIAL")) return "PARTIALLY_PAID";
-  if (status.includes("PAID") || status === "PAGO") return "PAID";
+  const status = str(value).toUpperCase().replace(/[\s-]+/g, "_");
+  if (status === "PARTIALLY_PAID" || status.includes("PARTIAL") || status.includes("PARCIAL")) {
+    return "PARTIALLY_PAID";
+  }
+  if (status === "UNPAID" || status === "NAO_PAGO" || status === "NÃO_PAGO" || status.includes("UNPAID") || status.includes("NAO_PAGO")) {
+    return "UNPAID";
+  }
+  if (status === "PAID" || status === "PAGO") return "PAID";
   return "UNPAID";
 }
 
@@ -473,10 +478,42 @@ export function normalizeSettings(data: unknown): AppSettings {
     enableProductionCopy: source.enableProductionCopy == null ? true : bool(source.enableProductionCopy ?? source.productionCopy, true),
     language: str(source.language, "pt-PT"),
     theme: str(source.theme, "light"),
-    seasonalPeriodEnabled: bool(pick(source, ["seasonalPeriodEnabled", "orderPeriodEnabled"]), false),
-    seasonalPeriodStart: pick(source, ["seasonalPeriodStart", "orderPeriodStart"]) == null ? "12-02" : str(pick(source, ["seasonalPeriodStart", "orderPeriodStart"])),
-    seasonalPeriodEnd: pick(source, ["seasonalPeriodEnd", "orderPeriodEnd"]) == null ? "12-21" : str(pick(source, ["seasonalPeriodEnd", "orderPeriodEnd"])),
+    seasonalPeriodEnabled: bool(
+      pick(source, ["seasonalPeriodEnabled", "seasonalOrdersEnabled", "orderPeriodEnabled"]),
+      true,
+    ),
+    seasonalPeriodStart: seasonalPeriodLabel(
+      source,
+      ["seasonalPeriodStart", "orderPeriodStart"],
+      "seasonalStartMonth",
+      "seasonalStartDay",
+      "12-02",
+    ),
+    seasonalPeriodEnd: seasonalPeriodLabel(
+      source,
+      ["seasonalPeriodEnd", "orderPeriodEnd"],
+      "seasonalEndMonth",
+      "seasonalEndDay",
+      "12-21",
+    ),
   };
+}
+
+function seasonalPeriodLabel(
+  source: Record<string, unknown>,
+  keys: string[],
+  monthKey: string,
+  dayKey: string,
+  fallback: string,
+): string {
+  const direct = pick(source, keys);
+  if (direct != null && str(direct).trim() !== "") return str(direct);
+  const month = num(source[monthKey], 0);
+  const day = num(source[dayKey], 0);
+  if (month >= 1 && day >= 1) {
+    return `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
+  return fallback;
 }
 
 function series(data: unknown, valueKey: string): { date: string; value: string }[] {

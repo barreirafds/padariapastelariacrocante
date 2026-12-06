@@ -11,6 +11,7 @@ import pt.pastelariacrocante.exception.BusinessException;
 import pt.pastelariacrocante.repository.OrderSequenceRepository;
 
 import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class OrderNumberService {
@@ -18,6 +19,8 @@ public class OrderNumberService {
     private final OrderSequenceRepository repository;
     private final SettingsService settingsService;
     private final TransactionTemplate requiresNew;
+    /** Serialises allocation per year inside one JVM (H2 tests / single-instance deploys). */
+    private final ConcurrentHashMap<Integer, Object> yearLocks = new ConcurrentHashMap<>();
 
     public OrderNumberService(OrderSequenceRepository repository,
                               SettingsService settingsService,
@@ -30,43 +33,49 @@ public class OrderNumberService {
 
     public String nextOrderNumber(int year) {
         String prefix = settingsService.getEntity().effectiveOrderPrefix();
-        RuntimeException lastConflict = null;
-        for (int attempt = 1; attempt <= 5; attempt++) {
-            try {
-                String number = requiresNew.execute(status -> allocate(year, prefix));
-                if (number == null) {
-                    throw new BusinessException("Não foi possível gerar o número da encomenda.");
-                }
-                return number;
-            } catch (RuntimeException ex) {
-                if (!isConflict(ex) || attempt == 5) {
-                    if (isConflict(ex)) {
+        Object lock = yearLocks.computeIfAbsent(year, ignored -> new Object());
+        synchronized (lock) {
+            RuntimeException lastConflict = null;
+            for (int attempt = 1; attempt <= 5; attempt++) {
+                try {
+                    String number = requiresNew.execute(status -> allocate(year, prefix));
+                    if (number == null) {
                         throw new BusinessException("Não foi possível gerar o número da encomenda.");
                     }
-                    throw ex;
+                    return number;
+                } catch (RuntimeException ex) {
+                    if (!isConflict(ex) || attempt == 5) {
+                        if (isConflict(ex)) {
+                            throw new BusinessException("Não foi possível gerar o número da encomenda.");
+                        }
+                        throw ex;
+                    }
+                    lastConflict = ex;
                 }
-                lastConflict = ex;
             }
+            throw new BusinessException("Não foi possível gerar o número da encomenda."
+                    + (lastConflict == null ? "" : ""));
         }
-        throw new BusinessException("Não foi possível gerar o número da encomenda."
-                + (lastConflict == null ? "" : ""));
     }
 
     private String allocate(int year, String prefix) {
-        if (repository.lockByYear(year).isEmpty()) {
+        OrderSequence sequence = repository.lockByYear(year).orElse(null);
+        if (sequence == null) {
             OrderSequence created = new OrderSequence();
             created.setYear(year);
             created.setLastNumber(0);
-            repository.saveAndFlush(created);
+            try {
+                repository.saveAndFlush(created);
+            } catch (DataIntegrityViolationException conflict) {
+                // Another transaction inserted the year row first.
+                throw conflict;
+            }
+            sequence = repository.lockByYear(year)
+                    .orElseThrow(() -> new DataIntegrityViolationException("Sequência de encomendas em falta."));
         }
-        // Increment in the database so a lost row lock cannot write a stale counter.
-        if (repository.increment(year) != 1) {
-            throw new DataIntegrityViolationException("Sequência de encomendas em falta.");
-        }
-        Integer next = repository.readLastNumber(year);
-        if (next == null) {
-            throw new DataIntegrityViolationException("Sequência de encomendas em falta.");
-        }
+        int next = sequence.getLastNumber() + 1;
+        sequence.setLastNumber(next);
+        repository.saveAndFlush(sequence);
         String resolved = prefix == null || prefix.isBlank() ? BusinessSettings.DEFAULT_ORDER_PREFIX : prefix;
         return String.format(Locale.ROOT, "%s-%d-%06d", resolved, year, next);
     }
