@@ -1,13 +1,14 @@
 server:
-  port: 8080
+  # Render (and most PaaS) inject PORT; fall back to 8080 locally.
+  port: ${PORT:8080}
   servlet:
     session:
       timeout: 12h
       cookie:
         name: JSESSIONID
         http-only: true
-        same-site: lax
-        secure: false
+        same-site: ${SERVER_SERVLET_SESSION_COOKIE_SAME_SITE:lax}
+        secure: ${SERVER_SERVLET_SESSION_COOKIE_SECURE:false}
   error:
     include-message: never
     include-stacktrace: never
