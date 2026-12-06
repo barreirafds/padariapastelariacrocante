@@ -46,23 +46,19 @@ public class ReportService {
         Range range = range(from, to);
         List<Order> orders = orderRepository.findCreatedBetween(range.start(), range.end());
         List<Payment> payments = paymentRepository.findCreatedBetween(range.start(), range.end());
+        // Only days with real activity — do not pre-fill empty calendar dates.
         Map<LocalDate, DayBucket> days = new LinkedHashMap<>();
-        LocalDate cursor = from;
-        while (!cursor.isAfter(to)) {
-            days.put(cursor, new DayBucket());
-            cursor = cursor.plusDays(1);
-        }
         long cancelled = 0;
         BigDecimal revenue = MoneyUtils.ZERO;
         BigDecimal outstanding = MoneyUtils.ZERO;
         long orderCount = 0;
         for (Order order : orders) {
-            LocalDate day = order.getCreatedAt().toLocalDate();
-            DayBucket bucket = days.computeIfAbsent(day, ignored -> new DayBucket());
             if (order.getStatus() == OrderStatus.CANCELLED) {
                 cancelled++;
                 continue;
             }
+            LocalDate day = order.getCreatedAt().toLocalDate();
+            DayBucket bucket = days.computeIfAbsent(day, ignored -> new DayBucket());
             orderCount++;
             bucket.orderCount++;
             bucket.revenue = bucket.revenue.add(order.getTotal());
@@ -84,8 +80,19 @@ public class ReportService {
             }
         }
         List<SalesDayResponse> byDay = new ArrayList<>();
-        days.forEach((date, bucket) -> byDay.add(new SalesDayResponse(
-                date, bucket.orderCount, MoneyUtils.money(bucket.revenue), MoneyUtils.money(bucket.collected))));
+        days.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    DayBucket bucket = entry.getValue();
+                    if (bucket.orderCount == 0 && bucket.collected.compareTo(BigDecimal.ZERO) == 0) {
+                        return;
+                    }
+                    byDay.add(new SalesDayResponse(
+                            entry.getKey(),
+                            bucket.orderCount,
+                            MoneyUtils.money(bucket.revenue),
+                            MoneyUtils.money(bucket.collected)));
+                });
         return new SalesReportResponse(
                 from,
                 to,

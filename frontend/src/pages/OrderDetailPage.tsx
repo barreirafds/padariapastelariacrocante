@@ -184,7 +184,6 @@ export function OrderDetailPage() {
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => actions.print(order)}>Imprimir</Button>
         {!closed && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold">Editar</Link>}
-        {!closed && <Button variant="success" onClick={() => actions.pay(order)}>Pagar</Button>}
         {!closed && <Button variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>}
         <Button variant="gold" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
       </div>
