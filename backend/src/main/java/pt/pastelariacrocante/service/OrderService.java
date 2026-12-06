@@ -172,10 +172,7 @@ public class OrderService {
         if (!TRANSITIONS.get(order.getStatus()).contains(target)) {
             throw new BusinessException("Transição de estado inválida: " + order.getStatus().label() + " → " + target.label() + ".");
         }
-        if (target == OrderStatus.CANCELLED && order.getAmountPaid().signum() > 0) {
-            throw new BusinessException("Reembolse os pagamentos antes de cancelar a encomenda.");
-        }
-        // Deposit remains calculated/warned in the UI, but does not block kitchen status changes.
+        // Paid orders may be cancelled; UI warns that a refund may still be needed.
         order.setStatus(target);
         if (target == OrderStatus.DELIVERED) {
             order.setDeliveredAt(TimeUtils.now());
@@ -184,8 +181,12 @@ public class OrderService {
             order.setCancelledAt(TimeUtils.now());
         }
         orderRepository.flush();
+        String detail = order.getOrderNumber() + " passou a " + target.label();
+        if (target == OrderStatus.CANCELLED && order.getAmountPaid().signum() > 0) {
+            detail += " (com " + MoneyUtils.euro(order.getAmountPaid()) + " já pagos — reembolso manual se aplicável)";
+        }
         auditService.record(AuditAction.ORDER_STATUS_CHANGED, "Order", String.valueOf(order.getId()),
-                order.getOrderNumber() + " passou a " + target.label(), ip, actor);
+                detail, ip, actor);
         return OrderResponse.from(order, isOverdue(order, settings));
     }
 

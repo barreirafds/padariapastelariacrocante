@@ -263,6 +263,40 @@ class OrderIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void paidOrdersCanBeCancelledWithoutRefund() throws Exception {
+        MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
+        long azevias = productId("Azevias de Grão");
+        String future = TimeUtils.now().plusDays(2).withNano(0).toString();
+        MvcResult created = createUnitOrder(admin, azevias, 2, future);
+        long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        int version = objectMapper.readTree(created.getResponse().getContentAsString()).get("version").asInt();
+
+        MvcResult paid = mockMvc.perform(post("/api/orders/" + orderId + "/payments")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount":3.00,"method":"CASH","version":%d}
+                                """.formatted(version)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paymentStatus").value("PAID"))
+                .andExpect(jsonPath("$.amountPaid", closeTo(3.00, 0.001)))
+                .andReturn();
+        int paidVersion = objectMapper.readTree(paid.getResponse().getContentAsString()).get("version").asInt();
+
+        mockMvc.perform(patch("/api/orders/" + orderId + "/status")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status":"CANCELLED","version":%d}
+                                """.formatted(paidVersion)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.amountPaid", closeTo(3.00, 0.001)));
+    }
+
+    @Test
     void employeeCanCreateOrdersButNotFinancialReports() throws Exception {
         MockHttpSession employee = login(EMPLOYEE_USERNAME, EMPLOYEE_PASSWORD);
         long hallaca = productId("Hallaca");
