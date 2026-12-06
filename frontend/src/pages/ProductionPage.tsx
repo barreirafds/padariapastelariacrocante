@@ -10,8 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { listCategories } from "@/services/catalog";
-import { getOrder, updateOrderStatus } from "@/services/orders";
-import { exportProduction, getProduction } from "@/services/production";
+import { exportProduction, getProduction, prepareProductionItem } from "@/services/production";
 import { downloadBlob, downloadText, toCsv } from "@/utils/csv";
 import { formatAmount } from "@/utils/money";
 import { formatLongDate, lisbonToday, timeInRange } from "@/utils/dates";
@@ -65,14 +64,26 @@ export function ProductionPage() {
     }),
   }));
 
-  async function markOrdersReady(orderIds: number[], busy: string, message: string) {
+  async function markLinesPrepared(
+    lines: { orderItemId: number | null; quantity: number; estimatedWeight: string | null; status: string }[],
+    busy: string,
+    message: string,
+  ) {
     setBusyId(busy);
     try {
-      const unique = [...new Set(orderIds)];
-      for (const orderId of unique) {
-        const order = await getOrder(orderId);
-        if (order.status === "DELIVERED" || order.status === "CANCELLED" || order.status === "READY") continue;
-        await updateOrderStatus(order.id, "READY", order.version);
+      const pending = lines.filter((line) => line.orderItemId != null && line.status !== "READY");
+      if (pending.length === 0) {
+        toast.info("Já está tudo preparado neste grupo.");
+        return;
+      }
+      for (const line of pending) {
+        await prepareProductionItem(line.orderItemId as number, {
+          preparedQuantity: line.quantity > 0 ? line.quantity : 1,
+          preparedWeight: line.estimatedWeight == null || line.estimatedWeight === ""
+            ? null
+            : Number(String(line.estimatedWeight).replace(",", ".")),
+          status: "READY",
+        });
       }
       toast.success(message);
       await load();
@@ -84,12 +95,20 @@ export function ProductionPage() {
   }
 
   async function markProduct(item: ProductionAggregate) {
-    const orderIds = item.lines.map((line) => line.orderId).filter((id): id is number => id != null);
-    await markOrdersReady(orderIds, `product-${item.productId}`, `${item.productName} marcado como pronto.`);
+    await markLinesPrepared(
+      item.lines,
+      `product-${item.productId}`,
+      `${item.productName} marcado como preparado.`,
+    );
   }
 
-  async function markLine(orderId: number) {
-    await markOrdersReady([orderId], `line-${orderId}`, "Encomenda marcada como pronta.");
+  async function markLine(orderItemId: number) {
+    const line = items.flatMap((item) => item.lines).find((entry) => entry.orderItemId === orderItemId);
+    if (!line) {
+      toast.error("Linha de produção não encontrada.");
+      return;
+    }
+    await markLinesPrepared([line], `line-${orderItemId}`, "Linha marcada como preparada.");
   }
 
   async function exportCsv() {
@@ -191,9 +210,9 @@ export function ProductionPage() {
                           <p className="font-semibold">{line.orderNumber} · {line.pickupTime || "-"}</p>
                           <p className="text-muted">{line.quantity} un.{line.estimatedWeight ? ` · ${formatAmount(line.estimatedWeight)} kg` : ""} {line.notes ? `· ${line.notes}` : ""}</p>
                         </div>
-                        {line.productionItemId != null && (
-                          <Button size="md" variant="secondary" loading={busyId === `line-${line.orderId}`} onClick={() => void markLine(line.orderId!)}>
-                            Marcar pronta
+                        {line.orderItemId != null && line.status !== "READY" && (
+                          <Button size="md" variant="secondary" loading={busyId === `line-${line.orderItemId}`} onClick={() => void markLine(line.orderItemId!)}>
+                            Marcar preparada
                           </Button>
                         )}
                       </li>
