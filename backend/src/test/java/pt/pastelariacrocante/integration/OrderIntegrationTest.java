@@ -150,15 +150,19 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
         int version = objectMapper.readTree(created.getResponse().getContentAsString()).get("version").asInt();
 
-        mockMvc.perform(patch("/api/orders/" + orderId + "/status")
+        // Deposit warning remains, but unpaid deposit must not block kitchen status changes.
+        MvcResult preparing = mockMvc.perform(patch("/api/orders/" + orderId + "/status")
                         .session(admin)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"status":"IN_PREPARATION","version":%d}
                                 """.formatted(version)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", org.hamcrest.Matchers.containsString("sinal")));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PREPARATION"))
+                .andExpect(jsonPath("$.depositRequired").value(true))
+                .andReturn();
+        int preparingVersion = objectMapper.readTree(preparing.getResponse().getContentAsString()).get("version").asInt();
 
         MvcResult partial = mockMvc.perform(post("/api/orders/" + orderId + "/payments")
                         .session(admin)
@@ -166,7 +170,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"amount":30.00,"method":"MB_WAY","version":%d}
-                                """.formatted(version)))
+                                """.formatted(preparingVersion)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentStatus").value("PARTIALLY_PAID"))
                 .andExpect(jsonPath("$.amountPaid", closeTo(30.00, 0.001)))
@@ -174,25 +178,13 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                 .andReturn();
         int paidVersion = objectMapper.readTree(partial.getResponse().getContentAsString()).get("version").asInt();
 
-        MvcResult preparing = mockMvc.perform(patch("/api/orders/" + orderId + "/status")
-                        .session(admin)
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"status":"IN_PREPARATION","version":%d}
-                                """.formatted(paidVersion)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("IN_PREPARATION"))
-                .andReturn();
-        int preparingVersion = objectMapper.readTree(preparing.getResponse().getContentAsString()).get("version").asInt();
-
         mockMvc.perform(post("/api/orders/" + orderId + "/payments")
                         .session(admin)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"amount":50.00,"method":"CASH","version":%d}
-                                """.formatted(preparingVersion)))
+                                """.formatted(paidVersion)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"))
                 .andExpect(jsonPath("$.amountPaid", closeTo(60.00, 0.001)))

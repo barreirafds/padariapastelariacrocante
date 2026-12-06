@@ -174,9 +174,7 @@ public class OrderService {
         if (target == OrderStatus.CANCELLED && order.getAmountPaid().signum() > 0) {
             throw new BusinessException("Reembolse os pagamentos antes de cancelar a encomenda.");
         }
-        if (target == OrderStatus.IN_PREPARATION || target == OrderStatus.READY || target == OrderStatus.DELIVERED) {
-            requireDeposit(order);
-        }
+        // Deposit remains calculated/warned in the UI, but does not block kitchen status changes.
         order.setStatus(target);
         if (target == OrderStatus.DELIVERED) {
             order.setDeliveredAt(TimeUtils.now());
@@ -401,13 +399,6 @@ public class OrderService {
         payment.setNotes(notes);
         payment.setCreatedBy(user);
         order.getPayments().add(payment);
-    }
-
-    private void requireDeposit(Order order) {
-        if (order.isDepositRequired() && order.getAmountPaid().compareTo(order.getDepositAmount()) < 0) {
-            throw new BusinessException("É necessário liquidar o sinal de " + MoneyUtils.euro(order.getDepositAmount())
-                    + " antes de avançar a encomenda.");
-        }
     }
 
     private void assertVersion(Order order, Long version) {
