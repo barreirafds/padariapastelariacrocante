@@ -327,7 +327,7 @@ export function OrderFormPage() {
   );
 
   return (
-    <div className="pb-28 md:pb-8">
+    <div>
       <PageHeader title={editing ? "Editar encomenda" : "Nova encomenda"} description="Registo rápido para o balcão." actions={<Link to="/encomendas" className="text-sm font-semibold text-bordeaux">Voltar à lista</Link>} />
       <ol className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {STEPS.map((label, index) => (
@@ -566,10 +566,6 @@ export function OrderFormPage() {
         </section>
       )}
 
-      {/* Fixed bottom actions: sit above the mobile tab bar, flush on desktop. */}
-      <div className="fixed inset-x-0 bottom-16 z-40 border-t border-line bg-cream/95 px-4 py-3 backdrop-blur md:bottom-0 md:px-6">
-        <div className="mx-auto max-w-6xl">{stepNav}</div>
-      </div>
     </div>
   );
 }
