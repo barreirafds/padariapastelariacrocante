@@ -14,9 +14,11 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/pastelaria_crocante
-    username: pastelaria
-    password: pastelaria_dev
+    # Prefer DATABASE_URL (Neon) via NeonDatabaseUrlEnvironmentPostProcessor,
+    # or set SPRING_DATASOURCE_URL / USERNAME / PASSWORD explicitly.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pastelaria_crocante}
+    username: ${SPRING_DATASOURCE_USERNAME:pastelaria}
+    password: ${SPRING_DATASOURCE_PASSWORD:pastelaria_dev}
   jpa:
     hibernate:
       ddl-auto: validate

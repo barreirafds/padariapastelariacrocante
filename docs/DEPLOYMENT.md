@@ -27,7 +27,17 @@
 | `LOGIN_WINDOW_MINUTES` | No | Default `15` |
 | `SERVER_SERVLET_SESSION_COOKIE_SECURE` | Prod | Set `true` behind HTTPS |
 
-For Neon, convert the connection string to JDBC form and enable SSL.
+For Neon you can set `DATABASE_URL` to the Neon connection string directly
+(`postgresql://…?sslmode=require`). The backend converts it to JDBC automatically.
+See [NEON.md](NEON.md) for the full Neon setup guide.
+
+Alternatively set explicit JDBC variables:
+
+```bash
+SPRING_DATASOURCE_URL=jdbc:postgresql://ep-xxxxx.region.aws.neon.tech/neondb?sslmode=require
+SPRING_DATASOURCE_USERNAME=…
+SPRING_DATASOURCE_PASSWORD=…
+```
 
 ### Frontend (Vercel)
 

@@ -45,9 +45,12 @@ docs/         Operations and security notes
 
 ### 1. Database
 
+**Neon (recommended):** create a project at [console.neon.tech](https://console.neon.tech) and copy the connection string. Full guide: [docs/NEON.md](docs/NEON.md).
+
+**Local PostgreSQL:**
+
 ```bash
 createdb pastelaria_crocante
-# or Neon: create a project and copy the connection string
 ```
 
 ### 2. Environment
@@ -55,9 +58,14 @@ createdb pastelaria_crocante
 Copy `.env.example` and set at least:
 
 ```bash
-export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/pastelaria_crocante
-export SPRING_DATASOURCE_USERNAME=pastelaria
-export SPRING_DATASOURCE_PASSWORD=your-password
+# Neon (preferred): paste the Neon URI as-is
+export DATABASE_URL='postgresql://USER:PASSWORD@ep-xxxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require'
+
+# Or local JDBC:
+# export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/pastelaria_crocante
+# export SPRING_DATASOURCE_USERNAME=pastelaria
+# export SPRING_DATASOURCE_PASSWORD=your-password
+
 export ADMIN_USERNAME=admin
 export ADMIN_PASSWORD='choose-a-strong-password'
 export ADMIN_NAME='Administrador'
@@ -65,7 +73,7 @@ export ADMIN_EMAIL=admin@pastelariacrocante.pt
 export CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-The first boot creates the administrator from these variables. **Never commit real passwords.**
+The first boot runs Flyway migrations and creates the administrator from these variables. **Never commit real passwords.**
 
 ### 3. Backend
 
