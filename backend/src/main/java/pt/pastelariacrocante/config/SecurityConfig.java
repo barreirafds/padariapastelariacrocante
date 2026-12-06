@@ -104,6 +104,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/products", "/api/products/**").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/products", "/api/products/**").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/customers/export").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/products/*/price-history").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/customers/*/anonymize").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/settings", "/api/settings/**").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PATCH, "/api/settings", "/api/settings/**").hasRole("ADMINISTRATOR")
                         .requestMatchers("/api/**").authenticated()

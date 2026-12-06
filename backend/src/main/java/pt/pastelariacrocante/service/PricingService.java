@@ -60,12 +60,11 @@ public class PricingService {
     }
 
     private LineQuote quoteWeight(BigDecimal pricePerKg, BigDecimal quantity, BigDecimal weightKg) {
-        if (quantity != null) {
-            throw new BusinessException("Os produtos vendidos ao peso não aceitam quantidade unitária.");
-        }
+        // Quantity is the physical item count for production; pricing uses the combined weight only.
+        BigDecimal storedQuantity = quantity == null ? null : requireQuantity(quantity);
         BigDecimal weight = requireWeight(weightKg);
         BigDecimal price = requirePricePerKg(pricePerKg);
-        return new LineQuote(null, weight, null, price, multiply(weight, price), true);
+        return new LineQuote(storedQuantity, weight, null, price, multiply(weight, price), true);
     }
 
     private LineQuote quoteHybrid(BigDecimal unitPrice,

@@ -17,7 +17,13 @@ public record OrderItemResponse(
         BigDecimal unitPrice,
         BigDecimal pricePerKg,
         BigDecimal lineTotal,
-        String notes
+        String notes,
+        BigDecimal estimatedWeightKg,
+        BigDecimal finalWeightKg,
+        BigDecimal estimatedSubtotal,
+        BigDecimal finalSubtotal,
+        BigDecimal estimatedWeight,
+        BigDecimal finalWeight
 ) {
     public static OrderItemResponse from(OrderItem item) {
         Long productId = item.getProduct() == null ? null : item.getProduct().getId();
@@ -33,7 +39,13 @@ public record OrderItemResponse(
                 item.getUnitPrice(),
                 item.getPricePerKg(),
                 item.getLineTotal(),
-                item.getNotes()
+                item.getNotes(),
+                item.getEstimatedWeightKg(),
+                item.getFinalWeightKg(),
+                item.getEstimatedSubtotal(),
+                item.getFinalSubtotal(),
+                item.getEstimatedWeightKg(),
+                item.getFinalWeightKg()
         );
     }
 }

@@ -22,6 +22,9 @@ public class Product extends AuditableEntity {
     @Column(nullable = false, unique = true, length = 180)
     private String name;
 
+    @Column(length = 1000)
+    private String description;
+
     @Column(nullable = false, length = 120)
     private String category;
 
@@ -38,6 +41,9 @@ public class Product extends AuditableEntity {
     @Column(name = "hybrid_threshold")
     private Integer hybridThreshold;
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -51,6 +57,14 @@ public class Product extends AuditableEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public String getCategory() {
@@ -91,6 +105,14 @@ public class Product extends AuditableEntity {
 
     public void setHybridThreshold(Integer hybridThreshold) {
         this.hybridThreshold = hybridThreshold;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public boolean isActive() {

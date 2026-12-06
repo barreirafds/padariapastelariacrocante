@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import pt.pastelariacrocante.dto.ActiveRequest;
 import pt.pastelariacrocante.dto.PageResponse;
+import pt.pastelariacrocante.dto.ProductPriceHistoryResponse;
 import pt.pastelariacrocante.dto.ProductRequest;
 import pt.pastelariacrocante.dto.ProductResponse;
 import pt.pastelariacrocante.security.SecurityUtils;
@@ -52,6 +53,12 @@ public class ProductController {
     @GetMapping("/{id}")
     public ProductResponse get(@PathVariable Long id) {
         return productService.get(id);
+    }
+
+    @GetMapping("/{id}/price-history")
+    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    public List<ProductPriceHistoryResponse> priceHistory(@PathVariable Long id) {
+        return productService.priceHistory(id);
     }
 
     @PostMapping

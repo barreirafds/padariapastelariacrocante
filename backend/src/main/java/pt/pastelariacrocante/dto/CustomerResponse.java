@@ -2,6 +2,7 @@ package pt.pastelariacrocante.dto;
 
 import pt.pastelariacrocante.entity.Customer;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record CustomerResponse(
@@ -13,6 +14,8 @@ public record CustomerResponse(
         String address,
         String notes,
         boolean active,
+        LocalDate birthday,
+        String phoneNormalized,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -26,6 +29,8 @@ public record CustomerResponse(
                 customer.getAddress(),
                 customer.getNotes(),
                 customer.isActive(),
+                customer.getBirthday(),
+                customer.getPhoneNormalized(),
                 customer.getCreatedAt(),
                 customer.getUpdatedAt()
         );

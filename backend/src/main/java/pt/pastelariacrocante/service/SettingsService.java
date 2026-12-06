@@ -13,7 +13,10 @@ import pt.pastelariacrocante.util.MoneyUtils;
 import pt.pastelariacrocante.util.TextUtils;
 import pt.pastelariacrocante.validation.NifValidator;
 
+import java.time.DateTimeException;
+import java.time.MonthDay;
 import java.time.ZoneId;
+import java.util.Locale;
 
 @Service
 public class SettingsService {
@@ -61,10 +64,72 @@ public class SettingsService {
         settings.setDepositPercentage(MoneyUtils.money(request.depositPercentage()));
         settings.setOverdueMinutes(request.overdueMinutes());
         settings.setAddress(TextUtils.blankToNull(request.address()));
+        applyExtensions(settings, request);
         auditService.record(AuditAction.SETTINGS_UPDATED, "BusinessSettings", "1",
                 "Definições atualizadas. Sinal a partir de " + settings.getDepositThreshold()
-                        + " (" + settings.getDepositPercentage() + "%), atraso " + settings.getOverdueMinutes() + " min",
+                        + " (" + settings.getDepositPercentage() + "%), atraso " + settings.getOverdueMinutes()
+                        + " min. Prefixo " + settings.effectiveOrderPrefix()
+                        + ", impressão " + settings.effectivePrintFormat(),
                 ip, actor);
         return SettingsResponse.from(settings);
+    }
+
+    /**
+     * New settings are optional on update so existing clients can keep sending the original payload.
+     * A missing value keeps the stored one. A blank text resets that field to its default.
+     */
+    private void applyExtensions(BusinessSettings settings, SettingsRequest request) {
+        if (request.email() != null) {
+            String email = TextUtils.blankToNull(request.email());
+            settings.setEmail(email == null ? null : email.toLowerCase(Locale.ROOT));
+        }
+        if (request.logoUrl() != null) {
+            settings.setLogoUrl(TextUtils.blankToNull(request.logoUrl()));
+        }
+        if (request.receiptFooter() != null) {
+            String footer = TextUtils.blankToNull(request.receiptFooter());
+            settings.setReceiptFooter(footer == null ? BusinessSettings.DEFAULT_RECEIPT_FOOTER : footer);
+        }
+        if (request.orderPrefix() != null) {
+            String prefix = TextUtils.blankToNull(request.orderPrefix());
+            settings.setOrderPrefix(prefix == null
+                    ? BusinessSettings.DEFAULT_ORDER_PREFIX
+                    : prefix.toUpperCase(Locale.ROOT));
+        }
+        if (request.defaultPrintFormat() != null) {
+            String format = TextUtils.blankToNull(request.defaultPrintFormat());
+            settings.setDefaultPrintFormat(format == null
+                    ? BusinessSettings.DEFAULT_PRINT_FORMAT
+                    : format.toUpperCase(Locale.ROOT));
+        }
+        if (request.showLogoOnReceipt() != null) {
+            settings.setShowLogoOnReceipt(request.showLogoOnReceipt());
+        }
+        if (request.seasonalOrdersEnabled() != null) {
+            settings.setSeasonalOrdersEnabled(request.seasonalOrdersEnabled());
+        }
+        if (request.seasonalStartMonth() != null
+                || request.seasonalStartDay() != null
+                || request.seasonalEndMonth() != null
+                || request.seasonalEndDay() != null) {
+            int startMonth = request.seasonalStartMonth() != null
+                    ? request.seasonalStartMonth() : settings.effectiveSeasonalStartMonth();
+            int startDay = request.seasonalStartDay() != null
+                    ? request.seasonalStartDay() : settings.effectiveSeasonalStartDay();
+            int endMonth = request.seasonalEndMonth() != null
+                    ? request.seasonalEndMonth() : settings.effectiveSeasonalEndMonth();
+            int endDay = request.seasonalEndDay() != null
+                    ? request.seasonalEndDay() : settings.effectiveSeasonalEndDay();
+            try {
+                MonthDay.of(startMonth, startDay);
+                MonthDay.of(endMonth, endDay);
+            } catch (DateTimeException ex) {
+                throw new BusinessException("O período sazonal tem datas inválidas.");
+            }
+            settings.setSeasonalStartMonth(startMonth);
+            settings.setSeasonalStartDay(startDay);
+            settings.setSeasonalEndMonth(endMonth);
+            settings.setSeasonalEndDay(endDay);
+        }
     }
 }

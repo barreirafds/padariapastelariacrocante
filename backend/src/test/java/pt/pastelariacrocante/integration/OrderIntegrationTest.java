@@ -54,6 +54,15 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         assertEquals(0, settings.getDepositPercentage().compareTo(new java.math.BigDecimal("50.00")));
         assertEquals(30, settings.getOverdueMinutes());
         assertEquals(null, settings.getAddress());
+        assertEquals("Obrigado pela sua preferência!", settings.getReceiptFooter());
+        assertEquals("ENC", settings.getOrderPrefix());
+        assertEquals("A4", settings.getDefaultPrintFormat());
+        assertEquals(Boolean.TRUE, settings.getShowLogoOnReceipt());
+        assertEquals(Boolean.TRUE, settings.getSeasonalOrdersEnabled());
+        assertEquals(12, settings.getSeasonalStartMonth());
+        assertEquals(2, settings.getSeasonalStartDay());
+        assertEquals(12, settings.getSeasonalEndMonth());
+        assertEquals(21, settings.getSeasonalEndDay());
 
         MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
         mockMvc.perform(get("/api/products/categories").session(admin))
@@ -61,7 +70,16 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$", hasSize(6)));
         mockMvc.perform(get("/api/settings").session(admin))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.businessName").value("Pastelaria Crocante"));
+                .andExpect(jsonPath("$.businessName").value("Pastelaria Crocante"))
+                .andExpect(jsonPath("$.receiptFooter").value("Obrigado pela sua preferência!"))
+                .andExpect(jsonPath("$.orderPrefix").value("ENC"))
+                .andExpect(jsonPath("$.defaultPrintFormat").value("A4"))
+                .andExpect(jsonPath("$.showLogoOnReceipt").value(true))
+                .andExpect(jsonPath("$.seasonalOrdersEnabled").value(true))
+                .andExpect(jsonPath("$.seasonalStartMonth").value(12))
+                .andExpect(jsonPath("$.seasonalStartDay").value(2))
+                .andExpect(jsonPath("$.seasonalEndMonth").value(12))
+                .andExpect(jsonPath("$.seasonalEndDay").value(21));
     }
 
     @Test

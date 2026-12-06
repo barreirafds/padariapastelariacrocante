@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import pt.pastelariacrocante.entity.BusinessSettings;
 import pt.pastelariacrocante.entity.OrderSequence;
 import pt.pastelariacrocante.exception.BusinessException;
 import pt.pastelariacrocante.repository.OrderSequenceRepository;
@@ -15,19 +16,24 @@ import java.util.Locale;
 public class OrderNumberService {
 
     private final OrderSequenceRepository repository;
+    private final SettingsService settingsService;
     private final TransactionTemplate requiresNew;
 
-    public OrderNumberService(OrderSequenceRepository repository, PlatformTransactionManager transactionManager) {
+    public OrderNumberService(OrderSequenceRepository repository,
+                              SettingsService settingsService,
+                              PlatformTransactionManager transactionManager) {
         this.repository = repository;
+        this.settingsService = settingsService;
         this.requiresNew = new TransactionTemplate(transactionManager);
         this.requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     public String nextOrderNumber(int year) {
+        String prefix = settingsService.getEntity().effectiveOrderPrefix();
         RuntimeException lastConflict = null;
         for (int attempt = 1; attempt <= 5; attempt++) {
             try {
-                String number = requiresNew.execute(status -> allocate(year));
+                String number = requiresNew.execute(status -> allocate(year, prefix));
                 if (number == null) {
                     throw new BusinessException("Não foi possível gerar o número da encomenda.");
                 }
@@ -46,7 +52,7 @@ public class OrderNumberService {
                 + (lastConflict == null ? "" : ""));
     }
 
-    private String allocate(int year) {
+    private String allocate(int year, String prefix) {
         if (repository.lockByYear(year).isEmpty()) {
             OrderSequence created = new OrderSequence();
             created.setYear(year);
@@ -61,7 +67,8 @@ public class OrderNumberService {
         if (next == null) {
             throw new DataIntegrityViolationException("Sequência de encomendas em falta.");
         }
-        return String.format(Locale.ROOT, "ENC-%d-%06d", year, next);
+        String resolved = prefix == null || prefix.isBlank() ? BusinessSettings.DEFAULT_ORDER_PREFIX : prefix;
+        return String.format(Locale.ROOT, "%s-%d-%06d", resolved, year, next);
     }
 
     private boolean isConflict(Throwable throwable) {

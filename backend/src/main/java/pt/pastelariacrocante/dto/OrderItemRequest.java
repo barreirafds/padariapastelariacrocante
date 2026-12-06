@@ -13,6 +13,8 @@ public record OrderItemRequest(
         BigDecimal quantity,
         @DecimalMin(value = "0.001", message = "O peso tem de ser superior a zero.")
         BigDecimal weightKg,
+        @DecimalMin(value = "0.001", message = "O peso final tem de ser superior a zero.")
+        BigDecimal finalWeightKg,
         @Size(max = 500, message = "As notas da linha são demasiado longas.")
         String notes
 ) {

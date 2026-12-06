@@ -25,6 +25,10 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
                                @Param("end") LocalDateTime end,
                                @Param("statuses") Collection<OrderStatus> statuses);
 
+    boolean existsByCustomer_IdAndStatusIn(Long customerId, Collection<OrderStatus> statuses);
+
+    List<Order> findByCustomer_Id(Long customerId);
+
     @Query("""
             select o from Order o
             where o.createdAt >= :start and o.createdAt < :end

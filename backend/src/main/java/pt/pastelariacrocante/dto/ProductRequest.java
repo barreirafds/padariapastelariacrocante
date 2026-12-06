@@ -26,6 +26,10 @@ public record ProductRequest(
         @Min(value = 1, message = "O limiar híbrido tem de ser pelo menos 1.")
         @Max(value = 1000, message = "O limiar híbrido é demasiado elevado.")
         Integer hybridThreshold,
-        Boolean active
+        Boolean active,
+        @Size(max = 1000, message = "A descrição é demasiado longa.")
+        String description,
+        @Size(max = 500, message = "O endereço da imagem é demasiado longo.")
+        String imageUrl
 ) {
 }

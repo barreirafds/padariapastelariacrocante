@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import pt.pastelariacrocante.validation.Nif;
 
+import java.time.LocalDate;
+
 public record CustomerRequest(
         @NotBlank(message = "O nome é obrigatório.")
         @Size(max = 180, message = "O nome é demasiado longo.")
@@ -20,6 +22,7 @@ public record CustomerRequest(
         String address,
         @Size(max = 1000, message = "As notas são demasiado longas.")
         String notes,
-        Boolean active
+        Boolean active,
+        LocalDate birthday
 ) {
 }

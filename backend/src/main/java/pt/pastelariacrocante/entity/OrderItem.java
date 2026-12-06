@@ -58,6 +58,18 @@ public class OrderItem {
     @Column(name = "line_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal lineTotal;
 
+    @Column(name = "estimated_weight_kg", precision = 12, scale = 3)
+    private BigDecimal estimatedWeightKg;
+
+    @Column(name = "final_weight_kg", precision = 12, scale = 3)
+    private BigDecimal finalWeightKg;
+
+    @Column(name = "estimated_subtotal", precision = 12, scale = 2)
+    private BigDecimal estimatedSubtotal;
+
+    @Column(name = "final_subtotal", precision = 12, scale = 2)
+    private BigDecimal finalSubtotal;
+
     @Column(length = 500)
     private String notes;
 
@@ -151,6 +163,38 @@ public class OrderItem {
 
     public void setLineTotal(BigDecimal lineTotal) {
         this.lineTotal = lineTotal;
+    }
+
+    public BigDecimal getEstimatedWeightKg() {
+        return estimatedWeightKg;
+    }
+
+    public void setEstimatedWeightKg(BigDecimal estimatedWeightKg) {
+        this.estimatedWeightKg = estimatedWeightKg;
+    }
+
+    public BigDecimal getFinalWeightKg() {
+        return finalWeightKg;
+    }
+
+    public void setFinalWeightKg(BigDecimal finalWeightKg) {
+        this.finalWeightKg = finalWeightKg;
+    }
+
+    public BigDecimal getEstimatedSubtotal() {
+        return estimatedSubtotal;
+    }
+
+    public void setEstimatedSubtotal(BigDecimal estimatedSubtotal) {
+        this.estimatedSubtotal = estimatedSubtotal;
+    }
+
+    public BigDecimal getFinalSubtotal() {
+        return finalSubtotal;
+    }
+
+    public void setFinalSubtotal(BigDecimal finalSubtotal) {
+        this.finalSubtotal = finalSubtotal;
     }
 
     public String getNotes() {

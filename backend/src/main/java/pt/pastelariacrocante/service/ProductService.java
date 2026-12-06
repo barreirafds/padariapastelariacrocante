@@ -6,17 +6,22 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.pastelariacrocante.dto.PageResponse;
+import pt.pastelariacrocante.dto.ProductPriceHistoryResponse;
 import pt.pastelariacrocante.dto.ProductRequest;
 import pt.pastelariacrocante.dto.ProductResponse;
 import pt.pastelariacrocante.entity.AuditAction;
 import pt.pastelariacrocante.entity.PricingType;
 import pt.pastelariacrocante.entity.Product;
+import pt.pastelariacrocante.entity.ProductPriceHistory;
 import pt.pastelariacrocante.exception.BusinessException;
 import pt.pastelariacrocante.exception.NotFoundException;
+import pt.pastelariacrocante.repository.ProductPriceHistoryRepository;
 import pt.pastelariacrocante.repository.ProductRepository;
+import pt.pastelariacrocante.repository.UserRepository;
 import pt.pastelariacrocante.security.UserPrincipal;
 import pt.pastelariacrocante.util.MoneyUtils;
 import pt.pastelariacrocante.util.TextUtils;
+import pt.pastelariacrocante.util.TimeUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,10 +30,17 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductPriceHistoryRepository priceHistoryRepository;
+    private final UserRepository userRepository;
     private final AuditService auditService;
 
-    public ProductService(ProductRepository productRepository, AuditService auditService) {
+    public ProductService(ProductRepository productRepository,
+                          ProductPriceHistoryRepository priceHistoryRepository,
+                          UserRepository userRepository,
+                          AuditService auditService) {
         this.productRepository = productRepository;
+        this.priceHistoryRepository = priceHistoryRepository;
+        this.userRepository = userRepository;
         this.auditService = auditService;
     }
 
@@ -68,7 +80,7 @@ public class ProductService {
             throw new BusinessException("Já existe um produto com esse nome.");
         }
         Product product = new Product();
-        apply(product, request);
+        apply(product, request, true);
         Product saved = productRepository.save(product);
         auditService.record(AuditAction.PRODUCT_CREATED, "Product", String.valueOf(saved.getId()),
                 "Criado " + saved.getName(), ip, actor);
@@ -83,11 +95,39 @@ public class ProductService {
             throw new BusinessException("Já existe um produto com esse nome.");
         }
         String before = priceSummary(product);
-        apply(product, request);
+        PricingType previousType = product.getPricingType();
+        BigDecimal previousUnit = product.getUnitPrice();
+        BigDecimal previousKg = product.getPricePerKg();
+        apply(product, request, false);
+        if (previousType != product.getPricingType()
+                || !sameMoney(previousUnit, product.getUnitPrice())
+                || !sameMoney(previousKg, product.getPricePerKg())) {
+            ProductPriceHistory history = new ProductPriceHistory();
+            history.setProduct(product);
+            history.setPreviousUnitPrice(previousUnit);
+            history.setNewUnitPrice(product.getUnitPrice());
+            history.setPreviousPricePerKg(previousKg);
+            history.setNewPricePerKg(product.getPricePerKg());
+            history.setPreviousPricingType(previousType);
+            history.setNewPricingType(product.getPricingType());
+            if (actor != null) {
+                history.setChangedBy(userRepository.getReferenceById(actor.getId()));
+            }
+            history.setChangedAt(TimeUtils.now());
+            priceHistoryRepository.save(history);
+        }
         String after = priceSummary(product);
         auditService.record(AuditAction.PRODUCT_UPDATED, "Product", String.valueOf(product.getId()),
                 "Atualizado " + product.getName() + ". Preços: " + before + " -> " + after, ip, actor);
         return ProductResponse.from(product);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductPriceHistoryResponse> priceHistory(Long id) {
+        find(id);
+        return priceHistoryRepository.findByProduct_IdOrderByChangedAtDescIdDesc(id).stream()
+                .map(ProductPriceHistoryResponse::from)
+                .toList();
     }
 
     @Transactional
@@ -100,12 +140,18 @@ public class ProductService {
         return ProductResponse.from(product);
     }
 
-    private void apply(Product product, ProductRequest request) {
+    private void apply(Product product, ProductRequest request, boolean overwriteOptional) {
         PricingType type = request.pricingType();
         product.setName(request.name().trim());
         product.setCategory(request.category().trim());
         product.setPricingType(type);
         product.setActive(request.active() == null || request.active());
+        if (overwriteOptional || request.description() != null) {
+            product.setDescription(TextUtils.blankToNull(request.description()));
+        }
+        if (overwriteOptional || request.imageUrl() != null) {
+            product.setImageUrl(TextUtils.blankToNull(request.imageUrl()));
+        }
         switch (type) {
             case UNIT -> {
                 product.setUnitPrice(requiredMoney(request.unitPrice(), "O preço unitário é obrigatório."));
@@ -133,6 +179,13 @@ public class ProductService {
             throw new BusinessException(message);
         }
         return MoneyUtils.money(value);
+    }
+
+    private boolean sameMoney(BigDecimal left, BigDecimal right) {
+        if (left == null || right == null) {
+            return left == right;
+        }
+        return left.compareTo(right) == 0;
     }
 
     private String priceSummary(Product product) {

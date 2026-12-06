@@ -16,6 +16,17 @@ public record SettingsResponse(
         BigDecimal depositPercentage,
         Integer overdueMinutes,
         String address,
+        String email,
+        String logoUrl,
+        String receiptFooter,
+        String orderPrefix,
+        String defaultPrintFormat,
+        boolean showLogoOnReceipt,
+        boolean seasonalOrdersEnabled,
+        int seasonalStartMonth,
+        int seasonalStartDay,
+        int seasonalEndMonth,
+        int seasonalEndDay,
         LocalDateTime updatedAt
 ) {
     public static SettingsResponse from(BusinessSettings settings) {
@@ -30,6 +41,17 @@ public record SettingsResponse(
                 settings.getDepositPercentage(),
                 settings.getOverdueMinutes(),
                 settings.getAddress(),
+                settings.getEmail(),
+                settings.getLogoUrl(),
+                settings.effectiveReceiptFooter(),
+                settings.effectiveOrderPrefix(),
+                settings.effectivePrintFormat(),
+                settings.effectiveShowLogoOnReceipt(),
+                settings.effectiveSeasonalOrdersEnabled(),
+                settings.effectiveSeasonalStartMonth(),
+                settings.effectiveSeasonalStartDay(),
+                settings.effectiveSeasonalEndMonth(),
+                settings.effectiveSeasonalEndDay(),
                 settings.getUpdatedAt()
         );
     }

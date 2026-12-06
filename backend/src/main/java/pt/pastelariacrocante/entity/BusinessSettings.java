@@ -10,12 +10,23 @@ import pt.pastelariacrocante.util.TimeUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.Set;
 
 @Entity
 @Table(name = "business_settings")
 public class BusinessSettings {
 
     public static final long SINGLETON_ID = 1L;
+    public static final String DEFAULT_RECEIPT_FOOTER = "Obrigado pela sua preferência!";
+    public static final String DEFAULT_ORDER_PREFIX = "ENC";
+    public static final String DEFAULT_PRINT_FORMAT = "A4";
+    public static final int DEFAULT_SEASONAL_START_MONTH = 12;
+    public static final int DEFAULT_SEASONAL_START_DAY = 2;
+    public static final int DEFAULT_SEASONAL_END_MONTH = 12;
+    public static final int DEFAULT_SEASONAL_END_DAY = 21;
+
+    private static final Set<String> PRINT_FORMATS = Set.of("A4", "MM58", "MM80");
 
     @Id
     private Long id;
@@ -49,6 +60,39 @@ public class BusinessSettings {
 
     @Column(length = 300)
     private String address;
+
+    @Column(length = 180)
+    private String email;
+
+    @Column(name = "logo_url", length = 500)
+    private String logoUrl;
+
+    @Column(name = "receipt_footer", length = 1000)
+    private String receiptFooter = DEFAULT_RECEIPT_FOOTER;
+
+    @Column(name = "order_prefix", length = 20)
+    private String orderPrefix = DEFAULT_ORDER_PREFIX;
+
+    @Column(name = "default_print_format", length = 20)
+    private String defaultPrintFormat = DEFAULT_PRINT_FORMAT;
+
+    @Column(name = "show_logo_on_receipt")
+    private Boolean showLogoOnReceipt = Boolean.TRUE;
+
+    @Column(name = "seasonal_orders_enabled")
+    private Boolean seasonalOrdersEnabled = Boolean.TRUE;
+
+    @Column(name = "seasonal_start_month")
+    private Integer seasonalStartMonth = DEFAULT_SEASONAL_START_MONTH;
+
+    @Column(name = "seasonal_start_day")
+    private Integer seasonalStartDay = DEFAULT_SEASONAL_START_DAY;
+
+    @Column(name = "seasonal_end_month")
+    private Integer seasonalEndMonth = DEFAULT_SEASONAL_END_MONTH;
+
+    @Column(name = "seasonal_end_day")
+    private Integer seasonalEndDay = DEFAULT_SEASONAL_END_DAY;
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
@@ -145,6 +189,144 @@ public class BusinessSettings {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getLogoUrl() {
+        return logoUrl;
+    }
+
+    public void setLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
+    }
+
+    public String getReceiptFooter() {
+        return receiptFooter;
+    }
+
+    public void setReceiptFooter(String receiptFooter) {
+        this.receiptFooter = receiptFooter;
+    }
+
+    public String getOrderPrefix() {
+        return orderPrefix;
+    }
+
+    public void setOrderPrefix(String orderPrefix) {
+        this.orderPrefix = orderPrefix;
+    }
+
+    public String getDefaultPrintFormat() {
+        return defaultPrintFormat;
+    }
+
+    public void setDefaultPrintFormat(String defaultPrintFormat) {
+        this.defaultPrintFormat = defaultPrintFormat;
+    }
+
+    public Boolean getShowLogoOnReceipt() {
+        return showLogoOnReceipt;
+    }
+
+    public void setShowLogoOnReceipt(Boolean showLogoOnReceipt) {
+        this.showLogoOnReceipt = showLogoOnReceipt;
+    }
+
+    public Boolean getSeasonalOrdersEnabled() {
+        return seasonalOrdersEnabled;
+    }
+
+    public void setSeasonalOrdersEnabled(Boolean seasonalOrdersEnabled) {
+        this.seasonalOrdersEnabled = seasonalOrdersEnabled;
+    }
+
+    public Integer getSeasonalStartMonth() {
+        return seasonalStartMonth;
+    }
+
+    public void setSeasonalStartMonth(Integer seasonalStartMonth) {
+        this.seasonalStartMonth = seasonalStartMonth;
+    }
+
+    public Integer getSeasonalStartDay() {
+        return seasonalStartDay;
+    }
+
+    public void setSeasonalStartDay(Integer seasonalStartDay) {
+        this.seasonalStartDay = seasonalStartDay;
+    }
+
+    public Integer getSeasonalEndMonth() {
+        return seasonalEndMonth;
+    }
+
+    public void setSeasonalEndMonth(Integer seasonalEndMonth) {
+        this.seasonalEndMonth = seasonalEndMonth;
+    }
+
+    public Integer getSeasonalEndDay() {
+        return seasonalEndDay;
+    }
+
+    public void setSeasonalEndDay(Integer seasonalEndDay) {
+        this.seasonalEndDay = seasonalEndDay;
+    }
+
+    public String effectiveReceiptFooter() {
+        if (receiptFooter == null || receiptFooter.isBlank()) {
+            return DEFAULT_RECEIPT_FOOTER;
+        }
+        return receiptFooter.trim();
+    }
+
+    public String effectiveOrderPrefix() {
+        if (orderPrefix == null || orderPrefix.isBlank()) {
+            return DEFAULT_ORDER_PREFIX;
+        }
+        String normalized = orderPrefix.trim().toUpperCase(Locale.ROOT);
+        if (!normalized.matches("[A-Z0-9]{1,8}")) {
+            return DEFAULT_ORDER_PREFIX;
+        }
+        return normalized;
+    }
+
+    public String effectivePrintFormat() {
+        if (defaultPrintFormat == null || defaultPrintFormat.isBlank()) {
+            return DEFAULT_PRINT_FORMAT;
+        }
+        String normalized = defaultPrintFormat.trim().toUpperCase(Locale.ROOT);
+        return PRINT_FORMATS.contains(normalized) ? normalized : DEFAULT_PRINT_FORMAT;
+    }
+
+    public boolean effectiveShowLogoOnReceipt() {
+        return showLogoOnReceipt == null || showLogoOnReceipt;
+    }
+
+    public boolean effectiveSeasonalOrdersEnabled() {
+        return seasonalOrdersEnabled == null || seasonalOrdersEnabled;
+    }
+
+    public int effectiveSeasonalStartMonth() {
+        return seasonalStartMonth == null ? DEFAULT_SEASONAL_START_MONTH : seasonalStartMonth;
+    }
+
+    public int effectiveSeasonalStartDay() {
+        return seasonalStartDay == null ? DEFAULT_SEASONAL_START_DAY : seasonalStartDay;
+    }
+
+    public int effectiveSeasonalEndMonth() {
+        return seasonalEndMonth == null ? DEFAULT_SEASONAL_END_MONTH : seasonalEndMonth;
+    }
+
+    public int effectiveSeasonalEndDay() {
+        return seasonalEndDay == null ? DEFAULT_SEASONAL_END_DAY : seasonalEndDay;
     }
 
     public LocalDateTime getUpdatedAt() {

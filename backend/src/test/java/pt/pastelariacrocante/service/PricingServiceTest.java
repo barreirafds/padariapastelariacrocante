@@ -128,15 +128,37 @@ class PricingServiceTest {
     }
 
     @Test
-    void weightProductRejectsAUnitQuantityAndUnitProductRejectsWeight() {
-        assertThrows(BusinessException.class, () -> pricingService.quote(
-                PricingType.WEIGHT, null, new BigDecimal("12.00"), null, new BigDecimal("1"), new BigDecimal("1")));
+    void weightProductAcceptsOptionalQuantityWithoutMultiplyingIt() {
+        LineQuote withCount = pricingService.quote(
+                PricingType.WEIGHT, null, new BigDecimal("21.90"), null, new BigDecimal("2"), new BigDecimal("3"));
+        assertEquals(new BigDecimal("65.70"), withCount.lineTotal());
+        assertEquals(new BigDecimal("2.000"), withCount.quantity());
+        assertEquals(new BigDecimal("3.000"), withCount.weightKg());
+
         assertThrows(BusinessException.class, () -> pricingService.quote(
                 PricingType.UNIT, new BigDecimal("1.50"), null, null, new BigDecimal("2"), new BigDecimal("0.2")));
 
         LineQuote unit = pricingService.quote(
                 PricingType.UNIT, new BigDecimal("1.50"), null, null, new BigDecimal("2"), null);
         assertEquals(new BigDecimal("3.00"), unit.lineTotal());
+    }
+
+    @Test
+    void receiptExampleTotalsMatchBusinessRules() {
+        LineQuote bolo = pricingService.quote(
+                PricingType.WEIGHT, null, new BigDecimal("21.90"), null, new BigDecimal("1"), new BigDecimal("1.5"));
+        LineQuote filhoses = pricingService.quote(
+                PricingType.UNIT, new BigDecimal("1.50"), null, null, new BigDecimal("10"), null);
+        LineQuote sonhos = sonhos(new BigDecimal("4"), null);
+        BigDecimal total = bolo.lineTotal().add(filhoses.lineTotal()).add(sonhos.lineTotal());
+        DepositQuote deposit = pricingService.calculateDeposit(total, THRESHOLD, PERCENTAGE);
+
+        assertEquals(new BigDecimal("32.85"), bolo.lineTotal());
+        assertEquals(new BigDecimal("15.00"), filhoses.lineTotal());
+        assertEquals(new BigDecimal("5.20"), sonhos.lineTotal());
+        assertEquals(new BigDecimal("53.05"), total);
+        assertTrue(deposit.required());
+        assertEquals(new BigDecimal("26.53"), deposit.amount());
     }
 
     private LineQuote sonhos(BigDecimal quantity, BigDecimal weightKg) {

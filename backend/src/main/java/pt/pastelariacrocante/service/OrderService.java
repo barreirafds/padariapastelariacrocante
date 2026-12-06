@@ -23,6 +23,8 @@ import pt.pastelariacrocante.entity.Payment;
 import pt.pastelariacrocante.entity.PaymentMethod;
 import pt.pastelariacrocante.entity.PaymentStatus;
 import pt.pastelariacrocante.entity.Product;
+import pt.pastelariacrocante.entity.ProductionItem;
+import pt.pastelariacrocante.entity.ProductionStatus;
 import pt.pastelariacrocante.entity.TransactionType;
 import pt.pastelariacrocante.exception.BusinessException;
 import pt.pastelariacrocante.exception.ConflictException;
@@ -31,6 +33,7 @@ import pt.pastelariacrocante.repository.CustomerRepository;
 import pt.pastelariacrocante.repository.OrderRepository;
 import pt.pastelariacrocante.repository.OrderSpecifications;
 import pt.pastelariacrocante.repository.ProductRepository;
+import pt.pastelariacrocante.repository.ProductionItemRepository;
 import pt.pastelariacrocante.repository.UserRepository;
 import pt.pastelariacrocante.security.UserPrincipal;
 import pt.pastelariacrocante.service.PricingService.DepositQuote;
@@ -69,6 +72,7 @@ public class OrderService {
     private final OrderNumberService orderNumberService;
     private final SettingsService settingsService;
     private final AuditService auditService;
+    private final ProductionItemRepository productionItemRepository;
 
     public OrderService(OrderRepository orderRepository,
                         ProductRepository productRepository,
@@ -77,7 +81,8 @@ public class OrderService {
                         PricingService pricingService,
                         OrderNumberService orderNumberService,
                         SettingsService settingsService,
-                        AuditService auditService) {
+                        AuditService auditService,
+                        ProductionItemRepository productionItemRepository) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.customerRepository = customerRepository;
@@ -86,6 +91,7 @@ public class OrderService {
         this.orderNumberService = orderNumberService;
         this.settingsService = settingsService;
         this.auditService = auditService;
+        this.productionItemRepository = productionItemRepository;
     }
 
     @Transactional(readOnly = true)
@@ -128,6 +134,7 @@ public class OrderService {
         replaceItems(order, request.items());
         applyTotals(order, settings);
         Order saved = orderRepository.saveAndFlush(order);
+        ensureProductionItems(saved);
         auditService.record(AuditAction.ORDER_CREATED, "Order", String.valueOf(saved.getId()),
                 "Criada " + saved.getOrderNumber() + " total " + MoneyUtils.euro(saved.getTotal()), ip, actor);
         return OrderResponse.from(saved, isOverdue(saved, settings));
@@ -146,6 +153,7 @@ public class OrderService {
         applyTotals(order, settings);
         settleOverpayment(order, actor, "Reembolso automático de pagamento em excesso após alteração da encomenda.");
         orderRepository.flush();
+        ensureProductionItems(order);
         auditService.record(AuditAction.ORDER_UPDATED, "Order", String.valueOf(order.getId()),
                 "Atualizada " + order.getOrderNumber() + " total " + MoneyUtils.euro(order.getTotal()), ip, actor);
         return OrderResponse.from(order, isOverdue(order, settings));
@@ -262,6 +270,8 @@ public class OrderService {
     }
 
     private void replaceItems(Order order, List<OrderItemRequest> requests) {
+        // production_items are removed by the order_item foreign key (ON DELETE CASCADE)
+        // in the same flush that drops replaced lines, so the order version increments once.
         order.getItems().clear();
         int position = 1;
         for (OrderItemRequest request : requests) {
@@ -270,13 +280,17 @@ public class OrderService {
             if (!product.isActive()) {
                 throw new BusinessException("O produto \"" + product.getName() + "\" está inativo.");
             }
-            LineQuote quote = pricingService.quote(
+            // weightKg is the estimate. finalWeightKg, when sent, is the weight that is billed.
+            BigDecimal estimatedInput = request.weightKg();
+            BigDecimal finalInput = request.finalWeightKg();
+            BigDecimal billingInput = finalInput != null ? finalInput : estimatedInput;
+            LineQuote billed = pricingService.quote(
                     product.getPricingType(),
                     product.getUnitPrice(),
                     product.getPricePerKg(),
                     product.getHybridThreshold(),
                     request.quantity(),
-                    request.weightKg());
+                    billingInput);
             OrderItem item = new OrderItem();
             item.setOrder(order);
             item.setProduct(product);
@@ -284,13 +298,65 @@ public class OrderService {
             item.setProductName(product.getName());
             item.setCategory(product.getCategory());
             item.setPricingType(product.getPricingType());
-            item.setQuantity(quote.quantity());
-            item.setWeightKg(quote.weightKg());
-            item.setUnitPrice(quote.unitPrice());
-            item.setPricePerKg(quote.pricePerKg());
-            item.setLineTotal(quote.lineTotal());
+            item.setQuantity(billed.quantity());
+            item.setWeightKg(billed.weightKg());
+            item.setUnitPrice(billed.unitPrice());
+            item.setPricePerKg(billed.pricePerKg());
+            item.setLineTotal(billed.lineTotal());
             item.setNotes(TextUtils.blankToNull(request.notes()));
+            applyWeightSnapshots(item, product, request.quantity(), estimatedInput, finalInput, billed);
             order.getItems().add(item);
+        }
+    }
+
+    private void applyWeightSnapshots(OrderItem item,
+                                      Product product,
+                                      BigDecimal quantity,
+                                      BigDecimal estimatedInput,
+                                      BigDecimal finalInput,
+                                      LineQuote billed) {
+        if (!billed.pricedByWeight()) {
+            item.setEstimatedWeightKg(null);
+            item.setFinalWeightKg(null);
+            item.setEstimatedSubtotal(billed.lineTotal());
+            item.setFinalSubtotal(null);
+            return;
+        }
+        if (finalInput == null) {
+            item.setEstimatedWeightKg(billed.weightKg());
+            item.setEstimatedSubtotal(billed.lineTotal());
+            item.setFinalWeightKg(null);
+            item.setFinalSubtotal(null);
+            return;
+        }
+        item.setFinalWeightKg(billed.weightKg());
+        item.setFinalSubtotal(billed.lineTotal());
+        if (estimatedInput == null) {
+            item.setEstimatedWeightKg(billed.weightKg());
+            item.setEstimatedSubtotal(billed.lineTotal());
+            return;
+        }
+        LineQuote estimated = pricingService.quote(
+                product.getPricingType(),
+                product.getUnitPrice(),
+                product.getPricePerKg(),
+                product.getHybridThreshold(),
+                quantity,
+                estimatedInput);
+        item.setEstimatedWeightKg(estimated.weightKg());
+        item.setEstimatedSubtotal(estimated.lineTotal());
+    }
+
+    private void ensureProductionItems(Order order) {
+        for (OrderItem item : order.getItems()) {
+            if (item.getId() == null || productionItemRepository.findByOrderItem_Id(item.getId()).isPresent()) {
+                continue;
+            }
+            ProductionItem production = new ProductionItem();
+            production.setOrderItem(item);
+            production.setPreparedQuantity(MoneyUtils.quantity(BigDecimal.ZERO));
+            production.setStatus(ProductionStatus.PENDING);
+            productionItemRepository.save(production);
         }
     }
 

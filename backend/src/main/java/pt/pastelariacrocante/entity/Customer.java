@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "customers")
 public class Customer extends AuditableEntity {
@@ -32,6 +34,11 @@ public class Customer extends AuditableEntity {
 
     @Column(length = 1000)
     private String notes;
+
+    private LocalDate birthday;
+
+    @Column(name = "phone_normalized", length = 40)
+    private String phoneNormalized;
 
     @Column(nullable = false)
     private boolean active = true;
@@ -86,6 +93,22 @@ public class Customer extends AuditableEntity {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public LocalDate getBirthday() {
+        return birthday;
+    }
+
+    public void setBirthday(LocalDate birthday) {
+        this.birthday = birthday;
+    }
+
+    public String getPhoneNormalized() {
+        return phoneNormalized;
+    }
+
+    public void setPhoneNormalized(String phoneNormalized) {
+        this.phoneNormalized = phoneNormalized;
     }
 
     public boolean isActive() {

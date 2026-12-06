@@ -23,9 +23,13 @@ import org.springframework.web.bind.annotation.RestController;
 import pt.pastelariacrocante.dto.ActiveRequest;
 import pt.pastelariacrocante.dto.CustomerRequest;
 import pt.pastelariacrocante.dto.CustomerResponse;
+import pt.pastelariacrocante.dto.MarketingConsentRequest;
+import pt.pastelariacrocante.dto.MarketingConsentResponse;
 import pt.pastelariacrocante.dto.PageResponse;
 import pt.pastelariacrocante.security.SecurityUtils;
 import pt.pastelariacrocante.service.CustomerService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -73,5 +77,31 @@ public class CustomerController {
     @PatchMapping("/{id}/active")
     public CustomerResponse setActive(@PathVariable Long id, @Valid @RequestBody ActiveRequest request, HttpServletRequest httpRequest) {
         return customerService.setActive(id, request.active(), SecurityUtils.requireUser(), SecurityUtils.clientIp(httpRequest));
+    }
+
+    @GetMapping("/{id}/marketing-consents")
+    public List<MarketingConsentResponse> listConsents(@PathVariable Long id) {
+        return customerService.listConsents(id);
+    }
+
+    @PostMapping("/{id}/marketing-consents")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MarketingConsentResponse recordConsent(@PathVariable Long id,
+                                                   @Valid @RequestBody MarketingConsentRequest request,
+                                                   HttpServletRequest httpRequest) {
+        return customerService.recordConsent(id, request, SecurityUtils.requireUser(), SecurityUtils.clientIp(httpRequest));
+    }
+
+    @PostMapping("/{id}/marketing-consents/{consentId}/revoke")
+    public MarketingConsentResponse revokeConsent(@PathVariable Long id,
+                                                   @PathVariable Long consentId,
+                                                   HttpServletRequest httpRequest) {
+        return customerService.revokeConsent(id, consentId, SecurityUtils.requireUser(), SecurityUtils.clientIp(httpRequest));
+    }
+
+    @PostMapping("/{id}/anonymize")
+    @PreAuthorize("hasRole('ADMINISTRATOR')")
+    public CustomerResponse anonymize(@PathVariable Long id, HttpServletRequest httpRequest) {
+        return customerService.anonymize(id, SecurityUtils.requireUser(), SecurityUtils.clientIp(httpRequest));
     }
 }
