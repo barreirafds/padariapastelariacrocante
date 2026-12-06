@@ -212,9 +212,9 @@ export function OrdersPage() {
                     <td>{formatCurrency(order.total)}{order.totalIsEstimated ? " *" : ""}{order.depositWarning ? <span className="mt-1 block text-xs font-semibold text-status-red">Caução em falta</span> : null}</td>
                     <td>{formatCurrency(order.amountPaid)}</td>
                     <td>{formatCurrency(order.outstanding)}</td>
-                    <td><StatusBadge status={order.status} overdue={order.overdue} /></td>
-                    <td><PaymentBadge status={order.paymentStatus} /></td>
-                    <td><RowActions order={order} actions={actions} /></td>
+                    <td className="whitespace-nowrap"><StatusBadge status={order.status} overdue={order.overdue} /></td>
+                    <td className="whitespace-nowrap"><PaymentBadge status={order.paymentStatus} /></td>
+                    <td className="whitespace-nowrap"><RowActions order={order} actions={actions} compact /></td>
                   </tr>
                 ))}
               </tbody>
@@ -253,7 +253,15 @@ export function OrdersPage() {
   );
 }
 
-function RowActions({ order, actions }: { order: Order; actions: ReturnType<typeof useOrderActions> }) {
+function RowActions({
+  order,
+  actions,
+  compact = false,
+}: {
+  order: Order;
+  actions: ReturnType<typeof useOrderActions>;
+  compact?: boolean;
+}) {
   const cancelled = order.status === "CANCELLED";
   const delivered = order.status === "DELIVERED";
   const closed = cancelled || delivered;
@@ -261,29 +269,29 @@ function RowActions({ order, actions }: { order: Order; actions: ReturnType<type
     || toCents(order.outstanding) <= 0
     || toCents(order.amountPaid) >= toCents(order.total);
   const canMarkReady = order.status === "PENDING" || order.status === "IN_PREPARATION";
+  const editClass = compact
+    ? "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-white px-3 text-sm font-semibold"
+    : "inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold";
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button size="md" variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
+    <div className={compact ? "inline-flex flex-nowrap items-center gap-2 whitespace-nowrap" : "flex flex-wrap gap-2"}>
+      <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
       {!cancelled && (
-        <Link
-          to={`/encomendas/${order.id}/editar`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold"
-        >
+        <Link to={`/encomendas/${order.id}/editar`} className={editClass}>
           <Pencil className="h-4 w-4" /> Editar
         </Link>
       )}
       {!closed && !paid && (
-        <Button size="md" variant="success" onClick={() => actions.pay(order)}>Pagar</Button>
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="success" onClick={() => actions.pay(order)}>Pagar</Button>
       )}
       {!closed && canMarkReady && (
-        <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar pronta</Button>
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar pronta</Button>
       )}
       {!closed && (
-        <Button size="md" variant="success" onClick={() => void actions.deliver(order, false)}>Entregar</Button>
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="success" onClick={() => void actions.deliver(order, false)}>Entregar</Button>
       )}
       {!closed && (
-        <Button size="md" variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>
       )}
     </div>
   );
