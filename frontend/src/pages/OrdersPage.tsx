@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Pencil, Printer, Search } from "lucide-react";
-import type { Order, OrderListFilter, OrderStatus, PaymentStatus, Product } from "@/types";
+import type { Order, OrderListFilter, PaymentStatus, Product } from "@/types";
 import { OrderListFilter as Filters, PaymentStatus as PaymentStatusValue } from "@/types";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useOrderActions } from "@/features/orders/useOrderActions";
@@ -258,15 +258,21 @@ function RowActions({ order, actions }: { order: Order; actions: ReturnType<type
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="md" variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
-      {!closed && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold"><Pencil className="h-4 w-4" /> Editar</Link>}
-      {order.status === "PENDING" && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "IN_PREPARATION" as OrderStatus)}>Em preparação</Button>}
-      {(order.status === "PENDING" || order.status === "IN_PREPARATION") && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Pronta</Button>}
-      {order.status === "READY" && <Button size="md" onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
-      {order.status === "READY" && order.paymentStatus !== "PAID" && <Button size="md" variant="gold" onClick={() => void actions.deliver(order, true)}>Entregar e marcar como pago</Button>}
-      {!closed && order.outstanding !== "0.00" && <Button size="md" variant="secondary" onClick={() => actions.pay(order)}>Pagamento</Button>}
-      {order.refundDue !== "0.00" && <Button size="md" variant="secondary" onClick={() => actions.refund(order)}>Reembolso</Button>}
-      {!closed && <Button size="md" variant="ghost" onClick={() => actions.askCancel(order)}>Cancelar</Button>}
-      <Button size="md" variant="ghost" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
+      {!closed && (
+        <Link
+          to={`/encomendas/${order.id}/editar`}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold"
+        >
+          <Pencil className="h-4 w-4" /> Editar
+        </Link>
+      )}
+      {!closed && (
+        <Button size="md" variant="success" onClick={() => actions.pay(order)}>Pagar</Button>
+      )}
+      {!closed && (
+        <Button size="md" variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>
+      )}
+      <Button size="md" variant="gold" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
     </div>
   );
 }

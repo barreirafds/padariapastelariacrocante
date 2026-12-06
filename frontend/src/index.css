@@ -188,8 +188,7 @@ textarea.field-input {
 }
 
 .print-root,
-.production-print,
-.report-print {
+.production-print {
   display: none;
 }
 
@@ -219,8 +218,10 @@ textarea.field-input {
   }
 
   body.printing-production .app-shell,
-  body.printing-production .no-print,
-  body.printing-report .app-shell,
+  body.printing-production .no-print {
+    display: none !important;
+  }
+
   body.printing-report .no-print {
     display: none !important;
   }

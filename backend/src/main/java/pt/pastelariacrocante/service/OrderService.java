@@ -39,6 +39,7 @@ import pt.pastelariacrocante.security.UserPrincipal;
 import pt.pastelariacrocante.service.PricingService.DepositQuote;
 import pt.pastelariacrocante.service.PricingService.LineQuote;
 import pt.pastelariacrocante.util.MoneyUtils;
+import pt.pastelariacrocante.util.PhoneUtils;
 import pt.pastelariacrocante.util.TextUtils;
 import pt.pastelariacrocante.util.TimeUtils;
 
@@ -258,13 +259,43 @@ public class OrderService {
             order.setCustomerName(customer.getName());
             order.setCustomerPhone(customer.getPhone());
         } else {
-            order.setCustomer(null);
             String walkIn = TextUtils.blankToNull(customerName);
+            String phone = TextUtils.blankToNull(customerPhone);
             order.setCustomerName(walkIn == null ? "Cliente de balcão" : walkIn);
-            order.setCustomerPhone(TextUtils.blankToNull(customerPhone));
+            order.setCustomerPhone(phone);
+            order.setCustomer(resolveCustomer(walkIn, phone));
         }
         order.setPickupAt(pickupAt);
         order.setNotes(TextUtils.blankToNull(notes));
+    }
+
+    /**
+     * Links walk-in orders to a reusable customer row so Clientes stays populated.
+     */
+    private Customer resolveCustomer(String name, String phone) {
+        String normalized = PhoneUtils.normalize(phone);
+        if (normalized == null) {
+            return null;
+        }
+        return customerRepository.findFirstByPhoneNormalizedAndActiveTrueOrderByIdAsc(normalized)
+                .map(existing -> {
+                    if (name != null && !name.equalsIgnoreCase(existing.getName())) {
+                        existing.setName(name);
+                    }
+                    if (phone != null) {
+                        existing.setPhone(phone);
+                        existing.setPhoneNormalized(normalized);
+                    }
+                    return existing;
+                })
+                .orElseGet(() -> {
+                    Customer created = new Customer();
+                    created.setName(name == null ? "Cliente de balcão" : name);
+                    created.setPhone(phone);
+                    created.setPhoneNormalized(normalized);
+                    created.setActive(true);
+                    return customerRepository.save(created);
+                });
     }
 
     private void replaceItems(Order order, List<OrderItemRequest> requests) {

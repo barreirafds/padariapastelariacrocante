@@ -182,14 +182,11 @@ export function OrderDetailPage() {
         )}
       </section>
       <div className="flex flex-wrap gap-2">
-        {order.status === "PENDING" && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "IN_PREPARATION")}>Em preparação</Button>}
-        {(order.status === "PENDING" || order.status === "IN_PREPARATION") && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar como pronta</Button>}
-        {!closed && order.status === "READY" && <Button onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
-        {!closed && order.status === "READY" && order.paymentStatus !== "PAID" && <Button variant="gold" onClick={() => void actions.deliver(order, true)}>Entregar e marcar como pago</Button>}
-        {!closed && <Button variant="secondary" onClick={() => actions.pay(order)}>Registar pagamento</Button>}
-        {order.refundDue !== "0.00" && <Button variant="secondary" onClick={() => actions.refund(order)}>Registar reembolso</Button>}
-        {!closed && <Button variant="danger" onClick={() => actions.askCancel(order)}>Cancelar encomenda</Button>}
-        <Button variant="ghost" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
+        <Button variant="secondary" onClick={() => actions.print(order)}>Imprimir</Button>
+        {!closed && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold">Editar</Link>}
+        {!closed && <Button variant="success" onClick={() => actions.pay(order)}>Pagar</Button>}
+        {!closed && <Button variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>}
+        <Button variant="gold" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
       </div>
       {actions.dialogs}
     </div>
