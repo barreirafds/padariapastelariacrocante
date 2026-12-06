@@ -37,7 +37,7 @@ function writePrintPrefs(settings: AppSettings) {
 }
 
 function withLocalPrefs(settings: AppSettings): AppSettings {
-  return { ...settings, ...readPrintPrefs(), logoUrl: "/logo-mark.png" };
+  return { ...settings, ...readPrintPrefs(), logoUrl: "/logo-mark.png", language: "pt-PT" };
 }
 
 export async function getSettings(): Promise<AppSettings> {
@@ -52,27 +52,28 @@ function splitMonthDay(value: string | null | undefined, fallbackMonth: number, 
 }
 
 export async function updateSettings(payload: AppSettings): Promise<AppSettings> {
-  writePrintPrefs(payload);
-  const start = splitMonthDay(payload.seasonalPeriodStart, 12, 2);
-  const end = splitMonthDay(payload.seasonalPeriodEnd, 12, 21);
+  const next = { ...payload, language: "pt-PT" };
+  writePrintPrefs(next);
+  const start = splitMonthDay(next.seasonalPeriodStart, 12, 2);
+  const end = splitMonthDay(next.seasonalPeriodEnd, 12, 21);
   const { data } = await api.put("/settings", {
-    businessName: payload.businessName,
-    nif: payload.taxNumber,
-    phone: payload.telephone,
-    mobile: payload.mobile,
-    slogan: payload.slogan,
-    timezone: payload.timezone || "Europe/Lisbon",
-    depositThreshold: payload.depositThreshold,
-    depositPercentage: payload.depositPercentage,
-    overdueMinutes: payload.overdueMinutes,
-    address: payload.address || null,
-    email: payload.email || null,
-    logoUrl: payload.logoUrl,
-    receiptFooter: payload.receiptFooter,
-    orderPrefix: payload.orderNumberPrefix,
-    defaultPrintFormat: payload.printFormat === "MM58" ? "MM58" : payload.printFormat === "MM80" ? "MM80" : "A4",
-    showLogoOnReceipt: payload.showLogoOnReceipt,
-    seasonalOrdersEnabled: payload.seasonalPeriodEnabled,
+    businessName: next.businessName,
+    nif: next.taxNumber,
+    phone: next.telephone,
+    mobile: next.mobile,
+    slogan: next.slogan,
+    timezone: next.timezone || "Europe/Lisbon",
+    depositThreshold: next.depositThreshold,
+    depositPercentage: next.depositPercentage,
+    overdueMinutes: next.overdueMinutes,
+    address: next.address || null,
+    email: next.email || null,
+    logoUrl: next.logoUrl,
+    receiptFooter: next.receiptFooter,
+    orderPrefix: next.orderNumberPrefix,
+    defaultPrintFormat: next.printFormat === "MM58" ? "MM58" : next.printFormat === "MM80" ? "MM80" : "A4",
+    showLogoOnReceipt: next.showLogoOnReceipt,
+    seasonalOrdersEnabled: next.seasonalPeriodEnabled,
     seasonalStartMonth: start.month,
     seasonalStartDay: start.day,
     seasonalEndMonth: end.month,

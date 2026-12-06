@@ -150,7 +150,7 @@ async function customersReport(): Promise<ReportResult> {
     columns: [
       { key: "name", label: "Nome" },
       { key: "phone", label: "Telefone" },
-      { key: "email", label: "Email" },
+      { key: "email", label: "E-mail" },
       { key: "nif", label: "NIF" },
       { key: "active", label: "Estado" },
     ],

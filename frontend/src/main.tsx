@@ -4,6 +4,8 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import "./index.css";
 
+document.documentElement.lang = "pt-PT";
+
 registerSW({ immediate: true });
 
 createRoot(document.getElementById("root")!).render(

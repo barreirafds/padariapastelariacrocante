@@ -45,7 +45,7 @@ export function LoginPage() {
           <p className="mt-4 max-w-md text-lg text-white/75">A diferença da Qualidade</p>
           <p className="mt-6 max-w-sm text-sm text-white/60">Gestão de encomendas, produção e pagamentos para o balcão.</p>
         </div>
-        <p className="text-xs uppercase tracking-[0.18em] text-white/40">OMS</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-white/40">Gestão de encomendas</p>
       </section>
       <section className="flex items-center justify-center bg-cream px-5 py-12">
         <form className="panel w-full max-w-md p-6 sm:p-8" onSubmit={onSubmit}>

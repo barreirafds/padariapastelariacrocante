@@ -22,7 +22,7 @@ import { formatPhone, normalizePhone } from "@/utils/phone";
 
 const CHANNEL_LABEL: Record<MarketingChannel, string> = {
   SMS: "SMS",
-  EMAIL: "Email",
+  EMAIL: "E-mail",
   WHATSAPP: "WhatsApp",
   PHONE: "Telefone",
 };
@@ -153,7 +153,7 @@ export function CustomerProfilePage() {
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="Nome"><TextInput value={name} onChange={(event) => setName(event.target.value)} /></Field>
           <Field label="Telefone"><TextInput value={phone} onChange={(event) => setPhone(event.target.value)} /></Field>
-          <Field label="Email"><TextInput value={email} onChange={(event) => setEmail(event.target.value)} /></Field>
+          <Field label="E-mail"><TextInput value={email} onChange={(event) => setEmail(event.target.value)} /></Field>
           <Field label="NIF"><TextInput value={nif} onChange={(event) => setNif(event.target.value)} /></Field>
           <div className="md:col-span-2"><Field label="Morada"><TextInput value={address} onChange={(event) => setAddress(event.target.value)} /></Field></div>
           <div className="md:col-span-2"><Field label="Notas"><TextArea value={notes} onChange={(event) => setNotes(event.target.value)} /></Field></div>

@@ -285,7 +285,7 @@ export function OrderFormPage() {
           <Field label="Número de Telefone" error={errors.phone} hint="Ao escrever, procuramos clientes já registados.">
             <TextInput inputMode="tel" value={phone} onChange={(event) => { setPhone(event.target.value); setCustomerId(null); }} autoComplete="tel" />
           </Field>
-          <Field label="Email (opcional)">
+          <Field label="E-mail (opcional)">
             <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
           </Field>
           {matches.length > 0 && (

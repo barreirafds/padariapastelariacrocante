@@ -62,7 +62,7 @@ export function UsersPage() {
 
   async function save() {
     if (!form.name.trim() || !form.username.trim() || !form.email.trim()) {
-      toast.error("Indique o nome, o utilizador e o email.");
+      toast.error("Indique o nome, o utilizador e o e-mail.");
       return;
     }
     if ((!editing || form.password) && !/^(?=.*[A-Za-z])(?=.*\d).{8,100}$/.test(form.password ?? "")) {
@@ -115,7 +115,7 @@ export function UsersPage() {
       {loading ? <TableSkeleton /> : users.length === 0 ? <div className="panel"><EmptyState title="Sem utilizadores" /></div> : (
         <div className="panel overflow-x-auto">
           <table className="data-table">
-            <thead><tr><th>Nome</th><th>Utilizador</th><th>Email</th><th>Função</th><th>Estado</th><th>Ações</th></tr></thead>
+            <thead><tr><th>Nome</th><th>Utilizador</th><th>E-mail</th><th>Função</th><th>Estado</th><th>Ações</th></tr></thead>
             <tbody>
               {users.map((user) => (
                 <tr key={user.id}>
@@ -141,7 +141,7 @@ export function UsersPage() {
           <div className="space-y-3">
             <Field label="Nome"><TextInput value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></Field>
             <Field label="Utilizador"><TextInput value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} autoComplete="off" /></Field>
-            <Field label="Email"><TextInput type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></Field>
+            <Field label="E-mail"><TextInput type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></Field>
             <Field label={editing ? "Nova palavra-passe (opcional)" : "Palavra-passe"}>
               <TextInput type="password" value={form.password ?? ""} onChange={(event) => setForm({ ...form, password: event.target.value })} autoComplete="new-password" />
             </Field>

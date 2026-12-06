@@ -13,7 +13,7 @@ import { changePassword } from "@/services/auth";
 import { listAuditLogs, updateSettings } from "@/services/settings";
 import { formatDateTime } from "@/utils/dates";
 import { getErrorMessage } from "@/utils/errors";
-import { ORDER_STATUS_LABEL } from "@/utils/labels";
+import { ORDER_STATUS_LABEL, auditActionLabel, entityTypeLabel } from "@/utils/labels";
 
 const TABS = ["Negócio", "Encomendas", "Impressão", "Aplicação", "Auditoria"] as const;
 
@@ -87,7 +87,7 @@ export function SettingsPage() {
           <Field label="NIF"><TextInput value={form.taxNumber} onChange={(event) => patch("taxNumber", event.target.value)} /></Field>
           <Field label="Telefone"><TextInput value={form.telephone} onChange={(event) => patch("telephone", event.target.value)} /></Field>
           <Field label="Telemóvel"><TextInput value={form.mobile} onChange={(event) => patch("mobile", event.target.value)} /></Field>
-          <Field label="Email"><TextInput value={form.email} onChange={(event) => patch("email", event.target.value)} /></Field>
+          <Field label="E-mail"><TextInput value={form.email} onChange={(event) => patch("email", event.target.value)} /></Field>
           <Field label="Slogan"><TextInput value={form.slogan} onChange={(event) => patch("slogan", event.target.value)} /></Field>
           <div className="md:col-span-2">
             <Field label="Morada" hint={form.address ? undefined : "A morada fica vazia até ser configurada."}>
@@ -150,8 +150,17 @@ export function SettingsPage() {
       {tab === "Aplicação" && (
         <section className="grid gap-4 lg:grid-cols-2">
           <div className="panel space-y-3 p-4">
-            <Field label="Idioma"><TextInput value={form.language} onChange={(event) => patch("language", event.target.value)} /></Field>
-            <Field label="Tema"><TextInput value={form.theme} onChange={(event) => patch("theme", event.target.value)} /></Field>
+            <Field label="Idioma" hint="Toda a interface está em português de Portugal.">
+              <SelectInput value="pt-PT" onChange={() => patch("language", "pt-PT")}>
+                <option value="pt-PT">Português (Portugal)</option>
+              </SelectInput>
+            </Field>
+            <Field label="Tema">
+              <SelectInput value={form.theme === "dark" ? "dark" : "light"} onChange={(event) => patch("theme", event.target.value)}>
+                <option value="light">Claro</option>
+                <option value="dark">Escuro</option>
+              </SelectInput>
+            </Field>
             <p className="text-sm text-muted">Sessão atual: {user?.name} ({user?.username}). A gestão de contas está em Utilizadores.</p>
           </div>
           <div className="panel space-y-3 p-4">
@@ -173,8 +182,8 @@ export function SettingsPage() {
                   <tr key={log.id}>
                     <td>{formatDateTime(log.createdAt)}</td>
                     <td>{log.userName}</td>
-                    <td>{log.action}</td>
-                    <td>{log.entityType} {log.entityId}</td>
+                    <td>{auditActionLabel(log.action)}</td>
+                    <td>{entityTypeLabel(log.entityType)} {log.entityId}</td>
                     <td className="max-w-xs truncate">{log.changes}</td>
                   </tr>
                 ))}

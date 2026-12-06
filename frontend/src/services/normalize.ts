@@ -476,8 +476,8 @@ export function normalizeSettings(data: unknown): AppSettings {
     enableCustomerCopy: source.enableCustomerCopy == null ? true : bool(source.enableCustomerCopy ?? source.customerCopy, true),
     enableInternalCopy: source.enableInternalCopy == null ? true : bool(source.enableInternalCopy ?? source.internalCopy, true),
     enableProductionCopy: source.enableProductionCopy == null ? true : bool(source.enableProductionCopy ?? source.productionCopy, true),
-    language: str(source.language, "pt-PT"),
-    theme: str(source.theme, "light"),
+    language: "pt-PT",
+    theme: str(source.theme, "light") === "dark" ? "dark" : "light",
     seasonalPeriodEnabled: bool(
       pick(source, ["seasonalPeriodEnabled", "seasonalOrdersEnabled", "orderPeriodEnabled"]),
       true,

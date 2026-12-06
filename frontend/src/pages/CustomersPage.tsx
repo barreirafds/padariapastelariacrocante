@@ -69,7 +69,7 @@ export function CustomersPage() {
     <div>
       <PageHeader
         title="Clientes"
-        description="Pesquisa por nome, telefone ou email."
+        description="Pesquisa por nome, telefone ou e-mail."
         actions={
           <>
             <Button onClick={() => navigate("/encomendas/nova")}>Nova encomenda</Button>
@@ -78,7 +78,7 @@ export function CustomersPage() {
         }
       />
       <div className="panel mb-4 grid gap-3 p-4 md:grid-cols-[1fr_240px]">
-        <Field label="Pesquisar"><TextInput value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Nome, telefone ou email" /></Field>
+        <Field label="Pesquisar"><TextInput value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Nome, telefone ou e-mail" /></Field>
         <Field label="Consentimento de marketing">
           <SelectInput value={consent} onChange={(event) => { setConsent(event.target.value as "" | "true" | "false"); setPage(0); }}>
             <option value="">Todos</option>
@@ -93,7 +93,7 @@ export function CustomersPage() {
           <div className="panel hidden overflow-x-auto md:block">
             <table className="data-table">
               <thead>
-                <tr><th>Nome</th><th>Telefone</th><th>Email</th><th>Encomendas</th><th>Total</th><th>Última compra</th><th>Marketing</th><th></th></tr>
+                <tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Encomendas</th><th>Total</th><th>Última compra</th><th>Marketing</th><th></th></tr>
               </thead>
               <tbody>
                 {customers.map((customer) => (

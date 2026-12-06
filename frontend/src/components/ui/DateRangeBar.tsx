@@ -7,7 +7,7 @@ const PRESETS: { id: DatePreset; label: string }[] = [
   { id: "week", label: "Esta Semana" },
   { id: "month", label: "Este Mês" },
   { id: "year", label: "Este Ano" },
-  { id: "custom", label: "Intervalo" },
+  { id: "custom", label: "Intervalo personalizado" },
 ];
 
 export function DateRangeBar({
