@@ -134,8 +134,8 @@ export function OrdersPage() {
       </div>
       <div className="panel mb-4 space-y-3 p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-muted" />
-          <TextInput className="pl-10" placeholder="Nome, telefone ou número da encomenda" value={q} onChange={(event) => setParam("q", event.target.value)} aria-label="Pesquisar encomendas" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+          <TextInput className="with-leading-icon" placeholder="Nome, telefone ou número da encomenda" value={q} onChange={(event) => setParam("q", event.target.value)} aria-label="Pesquisar encomendas" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="md" onClick={() => setMore((value) => !value)}>Mais filtros</Button>

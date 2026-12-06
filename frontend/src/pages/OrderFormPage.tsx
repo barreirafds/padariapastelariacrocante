@@ -381,40 +381,48 @@ export function OrderFormPage() {
 
       {step === 2 && (
         <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-          <div className="panel p-4">
-            <div className="relative mb-3">
-              <Search className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-muted" />
-              <TextInput className="pl-10" placeholder="Pesquisar produto" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Pesquisar produto" />
+          <div className="panel flex max-h-[min(68vh,640px)] flex-col p-4">
+            <div className="relative mb-3 shrink-0">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+              <TextInput
+                className="with-leading-icon"
+                placeholder="Pesquisar produto"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="Pesquisar produto"
+              />
             </div>
-            <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+            <div className="mb-3 flex shrink-0 gap-2 overflow-x-auto pb-1">
               {categories.map((item) => (
                 <button key={item} type="button" className={category === item ? "chip chip-active shrink-0" : "chip shrink-0"} onClick={() => setCategory(item)}>{item}</button>
               ))}
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {visibleProducts.map((product) => (
-                <button key={product.id} type="button" className="rounded-xl border border-line bg-white px-3 py-3 text-left hover:border-bordeaux" onClick={() => addProduct(product)}>
-                  <span className="block font-semibold">{product.name}</span>
-                  <span className="text-sm text-muted">{product.categoryName} - {formatProductPrice(product)}</span>
-                </button>
-              ))}
-            </div>
-            {productsLoading && (
-              <p className="py-8 text-center text-sm text-muted">A carregar produtos…</p>
-            )}
-            {!productsLoading && productsError && (
-              <div className="space-y-3 py-6 text-center">
-                <p className="text-sm text-status-red">{productsError}</p>
-                <Button type="button" variant="secondary" onClick={() => setProductsReloadKey((key) => key + 1)}>
-                  Tentar novamente
-                </Button>
+            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {visibleProducts.map((product) => (
+                  <button key={product.id} type="button" className="rounded-xl border border-line bg-white px-3 py-3 text-left hover:border-bordeaux" onClick={() => addProduct(product)}>
+                    <span className="block font-semibold">{product.name}</span>
+                    <span className="text-sm text-muted">{product.categoryName} - {formatProductPrice(product)}</span>
+                  </button>
+                ))}
               </div>
-            )}
-            {!productsLoading && !productsError && visibleProducts.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted">Nenhum produto encontrado.</p>
-            )}
+              {productsLoading && (
+                <p className="py-8 text-center text-sm text-muted">A carregar produtos...</p>
+              )}
+              {!productsLoading && productsError && (
+                <div className="space-y-3 py-6 text-center">
+                  <p className="text-sm text-status-red">{productsError}</p>
+                  <Button type="button" variant="secondary" onClick={() => setProductsReloadKey((key) => key + 1)}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              )}
+              {!productsLoading && !productsError && visibleProducts.length === 0 && (
+                <p className="py-8 text-center text-sm text-muted">Nenhum produto encontrado.</p>
+              )}
+            </div>
           </div>
-          <div className="space-y-3">
+          <div className="max-h-[min(68vh,640px)] space-y-3 overflow-y-auto xl:pr-1">
             {errors.items && <p className="text-sm text-status-red">{errors.items}</p>}
             {items.length === 0 && <div className="panel p-6 text-sm text-muted">Os produtos da encomenda aparecem aqui.</div>}
             {items.map((item) => {
@@ -535,17 +543,19 @@ export function OrderFormPage() {
         </section>
       )}
 
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-between">
-        <Button variant="secondary" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>Anterior</Button>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          {step < 3 && <Button onClick={goNext}>Seguinte</Button>}
-          {step === 3 && (
-            <>
-              <Button variant="secondary" onClick={() => navigate("/encomendas")}>Cancelar</Button>
-              <Button loading={saving} onClick={() => void save(false)}>Guardar Encomenda</Button>
-              <Button variant="gold" loading={saving} onClick={() => void save(true)}>Guardar e Imprimir</Button>
-            </>
-          )}
+      <div className="sticky bottom-0 z-20 mt-5 border-t border-line bg-cream/95 py-3 backdrop-blur">
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+          <Button variant="secondary" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>Anterior</Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {step < 3 && <Button onClick={goNext}>Seguinte</Button>}
+            {step === 3 && (
+              <>
+                <Button variant="secondary" onClick={() => navigate("/encomendas")}>Cancelar</Button>
+                <Button loading={saving} onClick={() => void save(false)}>Guardar Encomenda</Button>
+                <Button variant="gold" loading={saving} onClick={() => void save(true)}>Guardar e Imprimir</Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

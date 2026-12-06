@@ -159,6 +159,11 @@ textarea {
   color: var(--color-dark);
 }
 
+/* Keep left padding when a leading icon overlays the field (utilities lose to unlayered CSS). */
+.field-input.with-leading-icon {
+  padding-left: 2.75rem;
+}
+
 textarea.field-input {
   min-height: 96px;
   padding: 10px 12px;
@@ -189,25 +194,40 @@ textarea.field-input {
 }
 
 @media print {
-  body.printing-receipt .app-shell,
-  body.printing-production .app-shell,
-  body.printing-report .app-shell,
-  body.printing-receipt .no-print,
-  body.printing-production .no-print,
-  body.printing-report .no-print {
-    display: none !important;
-  }
-
-  body.printing-receipt .print-root,
-  body.printing-production .production-print,
-  body.printing-report .report-print {
-    display: block !important;
-  }
-
   body.printing-receipt,
   body.printing-production,
   body.printing-report {
     background: #fff !important;
+  }
+
+  /* Hide UI (including modals outside .app-shell); only the print target is visible. */
+  body.printing-receipt * {
+    visibility: hidden !important;
+  }
+
+  body.printing-receipt .print-root,
+  body.printing-receipt .print-root * {
+    visibility: visible !important;
+  }
+
+  body.printing-receipt .print-root {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+  }
+
+  body.printing-production .app-shell,
+  body.printing-production .no-print,
+  body.printing-report .app-shell,
+  body.printing-report .no-print {
+    display: none !important;
+  }
+
+  body.printing-production .production-print,
+  body.printing-report .report-print {
+    display: block !important;
   }
 
   .receipt-page {
