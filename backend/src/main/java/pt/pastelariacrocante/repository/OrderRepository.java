@@ -30,6 +30,18 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     List<Order> findByCustomer_Id(Long customerId);
 
     @Query("""
+            select o.customer.id,
+                   count(o),
+                   coalesce(sum(case when o.status <> pt.pastelariacrocante.entity.OrderStatus.CANCELLED then o.total else 0 end), 0),
+                   coalesce(sum(o.amountPaid), 0),
+                   max(o.pickupAt)
+            from Order o
+            where o.customer.id in :customerIds
+            group by o.customer.id
+            """)
+    List<Object[]> aggregateStatsByCustomerIds(@Param("customerIds") Collection<Long> customerIds);
+
+    @Query("""
             select o from Order o
             where o.createdAt >= :start and o.createdAt < :end
             order by o.createdAt asc

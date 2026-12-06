@@ -86,7 +86,9 @@ export function OrderDetailPage() {
   if (error || !order) return <p className="rounded-xl bg-status-red-50 px-4 py-3 text-sm text-status-red">{error || "Encomenda não encontrada."}</p>;
 
   const overdue = order.overdue || isOverdue(order.pickupDateTime, order.status, settings.overdueMinutes);
-  const closed = order.status === "DELIVERED" || order.status === "CANCELLED";
+  const cancelled = order.status === "CANCELLED";
+  const closed = cancelled || order.status === "DELIVERED";
+  const canMarkReady = order.status === "PENDING" || order.status === "IN_PREPARATION";
 
   return (
     <div className="space-y-4">
@@ -96,7 +98,7 @@ export function OrderDetailPage() {
         actions={
           <>
             <Button variant="secondary" onClick={() => actions.print(order)}>Imprimir</Button>
-            {!closed && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 font-semibold"><Pencil className="h-4 w-4" /> Editar</Link>}
+            {!cancelled && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 font-semibold"><Pencil className="h-4 w-4" /> Editar</Link>}
           </>
         }
       />
@@ -138,7 +140,7 @@ export function OrderDetailPage() {
                   {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
                 </td>
                 <td>{item.quantity}</td>
-                <td>{item.finalWeight || item.estimatedWeight ? `${formatAmount(item.finalWeight || item.estimatedWeight)} kg` : "—"}{item.finalWeight ? "" : item.estimatedWeight ? " est." : ""}</td>
+                <td>{item.finalWeight || item.estimatedWeight ? `${formatAmount(item.finalWeight || item.estimatedWeight)} kg` : "-"}{item.finalWeight ? "" : item.estimatedWeight ? " est." : ""}</td>
                 <td>{formatProductPrice(item)}</td>
                 <td>{formatCurrency(item.subtotal)}{item.finalSubtotal == null && item.pricingType !== "UNIT" ? " *" : ""}</td>
               </tr>
@@ -182,14 +184,14 @@ export function OrderDetailPage() {
         )}
       </section>
       <div className="flex flex-wrap gap-2">
-        {order.status === "PENDING" && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "IN_PREPARATION")}>Em preparação</Button>}
-        {(order.status === "PENDING" || order.status === "IN_PREPARATION") && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar como pronta</Button>}
-        {!closed && order.status === "READY" && <Button onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
-        {!closed && order.status === "READY" && order.paymentStatus !== "PAID" && <Button variant="gold" onClick={() => void actions.deliver(order, true)}>Entregar e marcar como pago</Button>}
-        {!closed && <Button variant="secondary" onClick={() => actions.pay(order)}>Registar pagamento</Button>}
-        {order.refundDue !== "0.00" && <Button variant="secondary" onClick={() => actions.refund(order)}>Registar reembolso</Button>}
-        {!closed && <Button variant="danger" onClick={() => actions.askCancel(order)}>Cancelar encomenda</Button>}
-        <Button variant="ghost" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
+        <Button variant="secondary" onClick={() => actions.print(order)}>Imprimir</Button>
+        {!cancelled && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold">Editar</Link>}
+        {!closed && canMarkReady && (
+          <Button variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar pronta</Button>
+        )}
+        {!closed && <Button variant="success" onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
+        {!closed && <Button variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>}
+        <Button variant="gold" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
       </div>
       {actions.dialogs}
     </div>

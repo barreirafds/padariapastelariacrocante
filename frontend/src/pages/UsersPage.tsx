@@ -121,7 +121,7 @@ export function UsersPage() {
                 <tr key={user.id}>
                   <td className="font-semibold">{user.name}</td>
                   <td>{user.username}</td>
-                  <td>{user.email || "—"}</td>
+                  <td>{user.email || "-"}</td>
                   <td>{ROLE_LABEL[user.role]}</td>
                   <td>{user.active ? "Ativa" : "Inativa"}</td>
                   <td>

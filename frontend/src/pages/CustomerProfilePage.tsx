@@ -220,7 +220,7 @@ export function CustomerProfilePage() {
             {profile.payments.map((payment) => (
               <li key={payment.id} className="flex justify-between py-3 text-sm">
                 <span>{formatDateTime(payment.createdAt)} · {PAYMENT_METHOD_LABEL[payment.paymentMethod]}</span>
-                <span className="font-semibold">{payment.transactionType === "REFUND" ? "−" : ""}{formatCurrency(payment.amount)}</span>
+                <span className="font-semibold">{payment.transactionType === "REFUND" ? "-" : ""}{formatCurrency(payment.amount)}</span>
               </li>
             ))}
           </ul>

@@ -39,6 +39,7 @@ import pt.pastelariacrocante.security.UserPrincipal;
 import pt.pastelariacrocante.service.PricingService.DepositQuote;
 import pt.pastelariacrocante.service.PricingService.LineQuote;
 import pt.pastelariacrocante.util.MoneyUtils;
+import pt.pastelariacrocante.util.PhoneUtils;
 import pt.pastelariacrocante.util.TextUtils;
 import pt.pastelariacrocante.util.TimeUtils;
 
@@ -57,8 +58,10 @@ public class OrderService {
     private static final Map<OrderStatus, Set<OrderStatus>> TRANSITIONS = new EnumMap<>(OrderStatus.class);
 
     static {
-        TRANSITIONS.put(OrderStatus.PENDING, EnumSet.of(OrderStatus.IN_PREPARATION, OrderStatus.CANCELLED));
-        TRANSITIONS.put(OrderStatus.IN_PREPARATION, EnumSet.of(OrderStatus.READY, OrderStatus.PENDING, OrderStatus.CANCELLED));
+        TRANSITIONS.put(OrderStatus.PENDING, EnumSet.of(
+                OrderStatus.IN_PREPARATION, OrderStatus.READY, OrderStatus.DELIVERED, OrderStatus.CANCELLED));
+        TRANSITIONS.put(OrderStatus.IN_PREPARATION, EnumSet.of(
+                OrderStatus.READY, OrderStatus.PENDING, OrderStatus.DELIVERED, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.READY, EnumSet.of(OrderStatus.DELIVERED, OrderStatus.IN_PREPARATION, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.DELIVERED, EnumSet.noneOf(OrderStatus.class));
         TRANSITIONS.put(OrderStatus.CANCELLED, EnumSet.noneOf(OrderStatus.class));
@@ -144,7 +147,7 @@ public class OrderService {
     public OrderResponse update(Long id, UpdateOrderRequest request, UserPrincipal actor, String ip) {
         Order order = find(id);
         assertVersion(order, request.version());
-        if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
+        if (order.getStatus() == OrderStatus.CANCELLED) {
             throw new BusinessException("A encomenda já não pode ser alterada.");
         }
         BusinessSettings settings = settingsService.getEntity();
@@ -171,12 +174,7 @@ public class OrderService {
         if (!TRANSITIONS.get(order.getStatus()).contains(target)) {
             throw new BusinessException("Transição de estado inválida: " + order.getStatus().label() + " → " + target.label() + ".");
         }
-        if (target == OrderStatus.CANCELLED && order.getAmountPaid().signum() > 0) {
-            throw new BusinessException("Reembolse os pagamentos antes de cancelar a encomenda.");
-        }
-        if (target == OrderStatus.IN_PREPARATION || target == OrderStatus.READY || target == OrderStatus.DELIVERED) {
-            requireDeposit(order);
-        }
+        // Paid orders may be cancelled; UI warns that a refund may still be needed.
         order.setStatus(target);
         if (target == OrderStatus.DELIVERED) {
             order.setDeliveredAt(TimeUtils.now());
@@ -185,8 +183,12 @@ public class OrderService {
             order.setCancelledAt(TimeUtils.now());
         }
         orderRepository.flush();
+        String detail = order.getOrderNumber() + " passou a " + target.label();
+        if (target == OrderStatus.CANCELLED && order.getAmountPaid().signum() > 0) {
+            detail += " (com " + MoneyUtils.euro(order.getAmountPaid()) + " já pagos — reembolso manual se aplicável)";
+        }
         auditService.record(AuditAction.ORDER_STATUS_CHANGED, "Order", String.valueOf(order.getId()),
-                order.getOrderNumber() + " passou a " + target.label(), ip, actor);
+                detail, ip, actor);
         return OrderResponse.from(order, isOverdue(order, settings));
     }
 
@@ -260,13 +262,43 @@ public class OrderService {
             order.setCustomerName(customer.getName());
             order.setCustomerPhone(customer.getPhone());
         } else {
-            order.setCustomer(null);
             String walkIn = TextUtils.blankToNull(customerName);
+            String phone = TextUtils.blankToNull(customerPhone);
             order.setCustomerName(walkIn == null ? "Cliente de balcão" : walkIn);
-            order.setCustomerPhone(TextUtils.blankToNull(customerPhone));
+            order.setCustomerPhone(phone);
+            order.setCustomer(resolveCustomer(walkIn, phone));
         }
         order.setPickupAt(pickupAt);
         order.setNotes(TextUtils.blankToNull(notes));
+    }
+
+    /**
+     * Links walk-in orders to a reusable customer row so Clientes stays populated.
+     */
+    private Customer resolveCustomer(String name, String phone) {
+        String normalized = PhoneUtils.normalize(phone);
+        if (normalized == null) {
+            return null;
+        }
+        return customerRepository.findFirstByPhoneNormalizedAndActiveTrueOrderByIdAsc(normalized)
+                .map(existing -> {
+                    if (name != null && !name.equalsIgnoreCase(existing.getName())) {
+                        existing.setName(name);
+                    }
+                    if (phone != null) {
+                        existing.setPhone(phone);
+                        existing.setPhoneNormalized(normalized);
+                    }
+                    return existing;
+                })
+                .orElseGet(() -> {
+                    Customer created = new Customer();
+                    created.setName(name == null ? "Cliente de balcão" : name);
+                    created.setPhone(phone);
+                    created.setPhoneNormalized(normalized);
+                    created.setActive(true);
+                    return customerRepository.save(created);
+                });
     }
 
     private void replaceItems(Order order, List<OrderItemRequest> requests) {
@@ -401,13 +433,6 @@ public class OrderService {
         payment.setNotes(notes);
         payment.setCreatedBy(user);
         order.getPayments().add(payment);
-    }
-
-    private void requireDeposit(Order order) {
-        if (order.isDepositRequired() && order.getAmountPaid().compareTo(order.getDepositAmount()) < 0) {
-            throw new BusinessException("É necessário liquidar o sinal de " + MoneyUtils.euro(order.getDepositAmount())
-                    + " antes de avançar a encomenda.");
-        }
     }
 
     private void assertVersion(Order order, Long version) {

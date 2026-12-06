@@ -16,6 +16,20 @@ export async function getProduction(params: ProductionQuery): Promise<Production
   return mapProduction(data, params.date, params.category);
 }
 
+export async function prepareProductionItem(orderItemId: number, payload: {
+  preparedQuantity: number;
+  preparedWeight?: number | null;
+  status?: "PENDING" | "READY";
+  notes?: string | null;
+}): Promise<void> {
+  await api.post(`/production/items/${orderItemId}/prepare`, {
+    preparedQuantity: payload.preparedQuantity,
+    preparedWeight: payload.preparedWeight ?? null,
+    status: payload.status ?? "READY",
+    notes: payload.notes ?? null,
+  });
+}
+
 export async function exportProduction(params: ProductionQuery): Promise<Blob> {
   const day = await getProduction(params);
   const csv = toCsv(day.items.map((item) => ({
@@ -45,25 +59,31 @@ function mapProduction(data: unknown, fallbackDate: string, category?: string): 
         .map((lineEntry) => {
           const line = lineEntry as Record<string, unknown>;
           const pickup = String(order.pickupAt ?? "");
-          const status = String(order.status ?? "PENDING");
-          const ready = status === "READY" || status === "DELIVERED";
+          const productionStatus = String(line.productionStatus ?? "PENDING").toUpperCase();
+          const preparedQuantity = Number(line.preparedQuantity ?? 0);
+          const quantity = Number(line.quantity ?? 0);
+          const ready = productionStatus === "READY";
           return {
-            productionItemId: order.id == null ? null : Number(order.id),
+            productionItemId: line.productionItemId == null ? null : Number(line.productionItemId),
             orderItemId: line.id == null ? null : Number(line.id),
             orderId: order.id == null ? null : Number(order.id),
             orderNumber: String(order.orderNumber ?? ""),
             pickupTime: pickup.length >= 16 ? pickup.slice(11, 16) : "",
-            quantity: Number(line.quantity ?? 0),
+            quantity,
             estimatedWeight: line.weightKg == null || line.weightKg === "" ? null : String(line.weightKg),
-            finalWeight: null,
+            finalWeight: line.finalWeightKg == null || line.finalWeightKg === "" ? null : String(line.finalWeightKg),
             notes: String(line.notes ?? ""),
-            preparedQuantity: ready ? Number(line.quantity ?? 1) : 0,
-            preparedWeight: ready && line.weightKg != null ? String(line.weightKg) : null,
-            status,
+            preparedQuantity: ready ? (preparedQuantity || quantity || 1) : preparedQuantity,
+            preparedWeight: line.preparedWeight == null || line.preparedWeight === "" ? null : String(line.preparedWeight),
+            status: productionStatus,
           };
         });
     });
-    const prepared = lines.filter((line) => line.status === "READY" || line.status === "DELIVERED").length;
+    const preparedFromLines = lines.filter((line) => line.status === "READY").length;
+    const preparedQuantity = item.preparedQuantity == null
+      ? preparedFromLines
+      : Number(item.preparedQuantity);
+    const remainingFromApi = item.remainingQuantity == null ? null : Number(item.remainingQuantity);
     return {
       productId,
       productName: String(item.productName ?? ""),
@@ -73,12 +93,12 @@ function mapProduction(data: unknown, fallbackDate: string, category?: string): 
       unitPricedQuantity: null,
       weightPricedQuantity: null,
       totalEstimatedWeight: item.totalWeightKg == null || item.totalWeightKg === "" ? null : String(item.totalWeightKg),
-      totalConfirmedWeight: null,
+      totalConfirmedWeight: item.preparedWeightKg == null || item.preparedWeightKg === "" ? null : String(item.preparedWeightKg),
       orderCount: Number(item.orderCount ?? lines.length),
-      preparedQuantity: prepared,
-      remainingQuantity: Math.max(lines.length - prepared, 0),
-      preparedWeight: null,
-      remainingWeight: null,
+      preparedQuantity,
+      remainingQuantity: remainingFromApi ?? Math.max(lines.length - preparedFromLines, 0),
+      preparedWeight: item.preparedWeightKg == null || item.preparedWeightKg === "" ? null : String(item.preparedWeightKg),
+      remainingWeight: item.remainingWeightKg == null || item.remainingWeightKg === "" ? null : String(item.remainingWeightKg),
       pickupTimes: [...new Set(lines.map((line) => line.pickupTime).filter(Boolean))],
       lines,
     };
