@@ -160,7 +160,7 @@ export function normalizePriceHistory(data: unknown): PriceHistoryEntry {
     newPricePerKg: nullableMoney(record.newPricePerKg),
     previousPricePerUnit: nullableMoney(record.previousPricePerUnit),
     newPricePerUnit: nullableMoney(record.newPricePerUnit),
-    changedBy: changedBy || "—",
+    changedBy: changedBy || "-",
     changedAt: str(record.changedAt ?? record.createdAt),
   };
 }
@@ -279,7 +279,7 @@ export function normalizePayment(data: unknown): Payment {
     transactionType: normalizeTransaction(record.transactionType ?? record.type, amount),
     paymentMethod: normalizePaymentMethod(record.paymentMethod ?? record.method),
     notes: str(record.notes),
-    registeredByName: registered || "—",
+    registeredByName: registered || "-",
     createdAt: str(record.createdAt ?? record.paymentDate),
   };
 }
@@ -374,7 +374,7 @@ export function normalizeOrder(data: unknown, overdueMinutes = 30): Order {
     refundDue,
     depositWarning,
     notes: str(record.notes),
-    createdByName: createdBy || "—",
+    createdByName: createdBy || "-",
     createdAt: str(record.createdAt),
     updatedAt: str(record.updatedAt),
     deliveredAt: record.deliveredAt == null ? null : str(record.deliveredAt),
@@ -694,7 +694,7 @@ export function normalizeAudit(data: unknown): AuditLog {
         : JSON.stringify(record.changes);
   return {
     id: num(record.id),
-    userName: user || "—",
+    userName: user || "-",
     action: str(record.action),
     entityType: str(record.entityType),
     entityId: str(record.entityId),

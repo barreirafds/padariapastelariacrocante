@@ -127,23 +127,23 @@ function wallClock(date: Date): Date {
 }
 
 export function formatDate(value: string | Date | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = typeof value === "string" ? parseApiDate(value) : value;
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return format(wallClock(date), "dd/MM/yyyy", { locale: pt });
 }
 
 export function formatTime(value: string | Date | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = typeof value === "string" ? parseApiDate(value) : value;
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return format(wallClock(date), "HH:mm", { locale: pt });
 }
 
 export function formatDateTime(value: string | Date | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = typeof value === "string" ? parseApiDate(value) : value;
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return format(wallClock(date), "dd/MM/yyyy HH:mm", { locale: pt });
 }
 

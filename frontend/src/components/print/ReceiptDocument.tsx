@@ -52,7 +52,7 @@ export function ReceiptDocument({
           <p>Telefone: {formatPhone(order.customerPhone)}</p>
         </>
       )}
-      <p className="receipt-pickup">RECOLHA: {formatDate(order.pickupDateTime)} — {formatTime(order.pickupDateTime)}</p>
+      <p className="receipt-pickup">RECOLHA: {formatDate(order.pickupDateTime)} - {formatTime(order.pickupDateTime)}</p>
       <hr className="receipt-rule" />
       {order.items.map((item) => (
         <div key={item.id} className="mb-2">

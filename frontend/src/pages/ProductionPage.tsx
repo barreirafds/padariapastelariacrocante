@@ -169,8 +169,8 @@ export function ProductionPage() {
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
                   <div><dt className="text-muted">Quantidade</dt><dd className="text-lg font-semibold">{item.totalQuantity}</dd></div>
-                  <div><dt className="text-muted">Peso estimado</dt><dd className="font-semibold">{item.totalEstimatedWeight ? `${formatAmount(item.totalEstimatedWeight)} kg` : "—"}</dd></div>
-                  <div><dt className="text-muted">Peso confirmado</dt><dd className="font-semibold">{item.totalConfirmedWeight ? `${formatAmount(item.totalConfirmedWeight)} kg` : "—"}</dd></div>
+                  <div><dt className="text-muted">Peso estimado</dt><dd className="font-semibold">{item.totalEstimatedWeight ? `${formatAmount(item.totalEstimatedWeight)} kg` : "-"}</dd></div>
+                  <div><dt className="text-muted">Peso confirmado</dt><dd className="font-semibold">{item.totalConfirmedWeight ? `${formatAmount(item.totalConfirmedWeight)} kg` : "-"}</dd></div>
                   <div><dt className="text-muted">Por preparar</dt><dd className="font-semibold">{item.remainingQuantity}</dd></div>
                 </dl>
                 {item.pricingType === "HYBRID" && (
@@ -188,7 +188,7 @@ export function ProductionPage() {
                     {item.lines.map((line, index) => (
                       <li key={`${line.orderItemId ?? index}`} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                         <div>
-                          <p className="font-semibold">{line.orderNumber} · {line.pickupTime || "—"}</p>
+                          <p className="font-semibold">{line.orderNumber} · {line.pickupTime || "-"}</p>
                           <p className="text-muted">{line.quantity} un.{line.estimatedWeight ? ` · ${formatAmount(line.estimatedWeight)} kg` : ""} {line.notes ? `· ${line.notes}` : ""}</p>
                         </div>
                         {line.productionItemId != null && (
@@ -206,7 +206,7 @@ export function ProductionPage() {
         </div>
       )}
       <div className="production-print">
-        <h1>{settings.businessName} — Produção</h1>
+        <h1>{settings.businessName} - Produção</h1>
         <p>{formatLongDate(date)} · {period === Periods.MORNING ? "Manhã" : period === Periods.AFTERNOON ? "Tarde" : "Dia inteiro"}</p>
         <table>
           <thead>
@@ -218,7 +218,7 @@ export function ProductionPage() {
                 <td>{item.productName}</td>
                 <td>{item.categoryName}</td>
                 <td>{item.totalQuantity}</td>
-                <td>{item.totalEstimatedWeight ? `${formatAmount(item.totalEstimatedWeight)} kg` : "—"}</td>
+                <td>{item.totalEstimatedWeight ? `${formatAmount(item.totalEstimatedWeight)} kg` : "-"}</td>
                 <td>{item.orderCount}</td>
                 <td>{item.lines.map((line) => line.notes).filter(Boolean).join("; ")}</td>
               </tr>

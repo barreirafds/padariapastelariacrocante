@@ -6,7 +6,7 @@ export function normalizePhone(input: string): string {
 }
 
 export function formatPhone(input: string | null | undefined): string {
-  if (!input) return "—";
+  if (!input) return "-";
   const digits = normalizePhone(input);
   if (digits.length === 9) return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
   return input.trim();

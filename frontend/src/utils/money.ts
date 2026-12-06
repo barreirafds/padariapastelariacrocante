@@ -74,7 +74,7 @@ export function formatAmount(value: MoneyInput): string {
 }
 
 export function formatCurrency(value: MoneyInput): string {
-  if (value == null || value === "") return "—";
+  if (value == null || value === "") return "-";
   return `${formatAmount(value)} €`;
 }
 

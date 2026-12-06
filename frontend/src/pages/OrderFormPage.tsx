@@ -55,6 +55,8 @@ export function OrderFormPage() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(editing);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -76,9 +78,51 @@ export function OrderFormPage() {
   usePageTitle(editing ? "Editar encomenda" : "Nova encomenda");
   const debouncedPhone = useDebouncedValue(normalizePhone(phone), 350);
 
+  const [productsReloadKey, setProductsReloadKey] = useState(0);
+
   useEffect(() => {
-    listProducts({ active: true, size: 300 }).then((result) => setProducts(result.items)).catch(() => setProducts([]));
-  }, []);
+    let cancelled = false;
+    let attempt = 0;
+
+    async function loadProducts() {
+      setProductsLoading(true);
+      setProductsError(null);
+      try {
+        // Render free tier can cold-start; retry a couple of times before giving up.
+        for (;;) {
+          attempt += 1;
+          try {
+            const result = await listProducts({ active: true, size: 300 });
+            if (cancelled) return;
+            setProducts(result.items);
+            setProductsError(null);
+            if (result.items.length === 0) {
+              setProductsError("Não foram encontrados produtos ativos.");
+            }
+            break;
+          } catch (error) {
+            if (cancelled) return;
+            if (attempt >= 3) {
+              setProducts([]);
+              setProductsError(getErrorMessage(error) || "Não foi possível carregar os produtos.");
+              toast.error("Não foi possível carregar os produtos. Tente novamente.");
+              break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+          }
+        }
+      } finally {
+        if (!cancelled) setProductsLoading(false);
+      }
+    }
+
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+    // toast identity is stable enough for this mount-only load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productsReloadKey]);
 
   useEffect(() => {
     if (!products.length) return;
@@ -312,7 +356,7 @@ export function OrderFormPage() {
               ))}
             </div>
           )}
-          {debouncedPhone.length >= 6 && matches.length === 0 && <p className="text-sm text-muted">Novo cliente — será criado ao guardar a encomenda.</p>}
+          {debouncedPhone.length >= 6 && matches.length === 0 && <p className="text-sm text-muted">Novo cliente - será criado ao guardar a encomenda.</p>}
         </section>
       )}
 
@@ -351,11 +395,24 @@ export function OrderFormPage() {
               {visibleProducts.map((product) => (
                 <button key={product.id} type="button" className="rounded-xl border border-line bg-white px-3 py-3 text-left hover:border-bordeaux" onClick={() => addProduct(product)}>
                   <span className="block font-semibold">{product.name}</span>
-                  <span className="text-sm text-muted">{product.categoryName} · {formatProductPrice(product)}</span>
+                  <span className="text-sm text-muted">{product.categoryName} - {formatProductPrice(product)}</span>
                 </button>
               ))}
             </div>
-            {visibleProducts.length === 0 && <p className="py-8 text-center text-sm text-muted">Nenhum produto encontrado.</p>}
+            {productsLoading && (
+              <p className="py-8 text-center text-sm text-muted">A carregar produtos…</p>
+            )}
+            {!productsLoading && productsError && (
+              <div className="space-y-3 py-6 text-center">
+                <p className="text-sm text-status-red">{productsError}</p>
+                <Button type="button" variant="secondary" onClick={() => setProductsReloadKey((key) => key + 1)}>
+                  Tentar novamente
+                </Button>
+              </div>
+            )}
+            {!productsLoading && !productsError && visibleProducts.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted">Nenhum produto encontrado.</p>
+            )}
           </div>
           <div className="space-y-3">
             {errors.items && <p className="text-sm text-status-red">{errors.items}</p>}
@@ -376,7 +433,7 @@ export function OrderFormPage() {
                   </div>
                   {item.pricingType === "HYBRID" && (
                     <div className="mt-3 rounded-xl bg-gold-50 px-3 py-3 text-sm">
-                      <p className="font-semibold">Sonhos — preço variável</p>
+                      <p className="font-semibold">Sonhos - preço variável</p>
                       <p className="mt-1">Até { (item.hybridThreshold ?? 5) - 1 } unidades: {formatCurrency(item.pricePerUnit)} por unidade. A partir de {item.hybridThreshold ?? 5} unidades no total da encomenda: {formatCurrency(item.pricePerKg)} por quilograma.</p>
                       <p className="mt-1 font-semibold">{mode === "WEIGHT" ? "Preço por peso ativo." : "Preço por unidade ativo."}</p>
                     </div>

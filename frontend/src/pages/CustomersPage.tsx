@@ -100,7 +100,7 @@ export function CustomersPage() {
                   <tr key={customer.id}>
                     <td className="font-semibold">{customer.name}</td>
                     <td>{formatPhone(customer.phone)}</td>
-                    <td>{customer.email || "—"}</td>
+                    <td>{customer.email || "-"}</td>
                     <td>{customer.orderCount}</td>
                     <td>{formatCurrency(customer.totalOrderValue)}</td>
                     <td>{formatDate(customer.lastOrderAt)}</td>
