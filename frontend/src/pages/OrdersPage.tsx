@@ -257,7 +257,9 @@ function RowActions({ order, actions }: { order: Order; actions: ReturnType<type
   const cancelled = order.status === "CANCELLED";
   const delivered = order.status === "DELIVERED";
   const closed = cancelled || delivered;
-  const paid = order.paymentStatus === "PAID" || toCents(order.outstanding) <= 0;
+  const paid = order.paymentStatus === "PAID"
+    || toCents(order.outstanding) <= 0
+    || toCents(order.amountPaid) >= toCents(order.total);
   const canMarkReady = order.status === "PENDING" || order.status === "IN_PREPARATION";
 
   return (
