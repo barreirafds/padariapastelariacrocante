@@ -161,7 +161,7 @@ textarea {
 
 /* Keep left padding when a leading icon overlays the field (utilities lose to unlayered CSS). */
 .field-input.with-leading-icon {
-  padding-left: 2.75rem;
+  padding-left: 3.25rem !important;
 }
 
 textarea.field-input {

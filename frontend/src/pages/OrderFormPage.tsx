@@ -308,10 +308,28 @@ export function OrderFormPage() {
 
   if (loading) return <PageSkeleton />;
 
+  const stepNav = (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <Button variant="secondary" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>
+        Anterior
+      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {step < 3 && <Button onClick={goNext}>Seguinte</Button>}
+        {step === 3 && (
+          <>
+            <Button variant="secondary" onClick={() => navigate("/encomendas")}>Cancelar</Button>
+            <Button loading={saving} onClick={() => void save(false)}>Guardar Encomenda</Button>
+            <Button variant="gold" loading={saving} onClick={() => void save(true)}>Guardar e Imprimir</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div>
+    <div className="pb-28 md:pb-8">
       <PageHeader title={editing ? "Editar encomenda" : "Nova encomenda"} description="Registo rápido para o balcão." actions={<Link to="/encomendas" className="text-sm font-semibold text-bordeaux">Voltar à lista</Link>} />
-      <ol className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ol className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {STEPS.map((label, index) => (
           <li key={label}>
             <button type="button" className={step === index ? "chip chip-active w-full" : "chip w-full"} onClick={() => setStep(index)}>
@@ -320,6 +338,11 @@ export function OrderFormPage() {
           </li>
         ))}
       </ol>
+
+      {/* Always visible under the stepper — no need to scroll the product list. */}
+      <div className="mb-5 rounded-2xl border border-line bg-white px-3 py-3 shadow-sm">
+        {stepNav}
+      </div>
 
       {step === 0 && (
         <section className="panel space-y-4 p-4 sm:p-6">
@@ -380,24 +403,24 @@ export function OrderFormPage() {
       )}
 
       {step === 2 && (
-        <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-          <div className="panel flex max-h-[min(68vh,640px)] flex-col p-4">
-            <div className="relative mb-3 shrink-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-              <TextInput
-                className="with-leading-icon"
+        <section className="grid min-w-0 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className="panel flex min-w-0 max-h-[min(60vh,560px)] flex-col overflow-hidden p-4">
+            <label className="mb-3 flex min-h-12 shrink-0 items-center gap-3 rounded-[10px] border border-line bg-white px-3 focus-within:border-bordeaux focus-within:shadow-[0_0_0_3px_rgba(130,28,36,0.12)]">
+              <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+              <input
+                className="min-h-11 w-full min-w-0 border-0 bg-transparent text-ink outline-none placeholder:text-muted"
                 placeholder="Pesquisar produto"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 aria-label="Pesquisar produto"
               />
-            </div>
-            <div className="mb-3 flex shrink-0 gap-2 overflow-x-auto pb-1">
+            </label>
+            <div className="mb-3 flex min-w-0 shrink-0 gap-2 overflow-x-auto pb-1">
               {categories.map((item) => (
                 <button key={item} type="button" className={category === item ? "chip chip-active shrink-0" : "chip shrink-0"} onClick={() => setCategory(item)}>{item}</button>
               ))}
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
               <div className="grid gap-2 sm:grid-cols-2">
                 {visibleProducts.map((product) => (
                   <button key={product.id} type="button" className="rounded-xl border border-line bg-white px-3 py-3 text-left hover:border-bordeaux" onClick={() => addProduct(product)}>
@@ -422,7 +445,7 @@ export function OrderFormPage() {
               )}
             </div>
           </div>
-          <div className="max-h-[min(68vh,640px)] space-y-3 overflow-y-auto xl:pr-1">
+          <div className="max-h-[min(60vh,560px)] min-w-0 space-y-3 overflow-y-auto overscroll-contain xl:pr-1">
             {errors.items && <p className="text-sm text-status-red">{errors.items}</p>}
             {items.length === 0 && <div className="panel p-6 text-sm text-muted">Os produtos da encomenda aparecem aqui.</div>}
             {items.map((item) => {
@@ -543,20 +566,9 @@ export function OrderFormPage() {
         </section>
       )}
 
-      <div className="sticky bottom-0 z-20 mt-5 border-t border-line bg-cream/95 py-3 backdrop-blur">
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
-          <Button variant="secondary" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>Anterior</Button>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            {step < 3 && <Button onClick={goNext}>Seguinte</Button>}
-            {step === 3 && (
-              <>
-                <Button variant="secondary" onClick={() => navigate("/encomendas")}>Cancelar</Button>
-                <Button loading={saving} onClick={() => void save(false)}>Guardar Encomenda</Button>
-                <Button variant="gold" loading={saving} onClick={() => void save(true)}>Guardar e Imprimir</Button>
-              </>
-            )}
-          </div>
-        </div>
+      {/* Fixed bottom actions: sit above the mobile tab bar, flush on desktop. */}
+      <div className="fixed inset-x-0 bottom-16 z-40 border-t border-line bg-cream/95 px-4 py-3 backdrop-blur md:bottom-0 md:px-6">
+        <div className="mx-auto max-w-6xl">{stepNav}</div>
       </div>
     </div>
   );
