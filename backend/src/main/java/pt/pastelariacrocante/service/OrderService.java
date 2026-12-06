@@ -58,8 +58,10 @@ public class OrderService {
     private static final Map<OrderStatus, Set<OrderStatus>> TRANSITIONS = new EnumMap<>(OrderStatus.class);
 
     static {
-        TRANSITIONS.put(OrderStatus.PENDING, EnumSet.of(OrderStatus.IN_PREPARATION, OrderStatus.READY, OrderStatus.CANCELLED));
-        TRANSITIONS.put(OrderStatus.IN_PREPARATION, EnumSet.of(OrderStatus.READY, OrderStatus.PENDING, OrderStatus.CANCELLED));
+        TRANSITIONS.put(OrderStatus.PENDING, EnumSet.of(
+                OrderStatus.IN_PREPARATION, OrderStatus.READY, OrderStatus.DELIVERED, OrderStatus.CANCELLED));
+        TRANSITIONS.put(OrderStatus.IN_PREPARATION, EnumSet.of(
+                OrderStatus.READY, OrderStatus.PENDING, OrderStatus.DELIVERED, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.READY, EnumSet.of(OrderStatus.DELIVERED, OrderStatus.IN_PREPARATION, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.DELIVERED, EnumSet.noneOf(OrderStatus.class));
         TRANSITIONS.put(OrderStatus.CANCELLED, EnumSet.noneOf(OrderStatus.class));
@@ -145,7 +147,7 @@ public class OrderService {
     public OrderResponse update(Long id, UpdateOrderRequest request, UserPrincipal actor, String ip) {
         Order order = find(id);
         assertVersion(order, request.version());
-        if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
+        if (order.getStatus() == OrderStatus.CANCELLED) {
             throw new BusinessException("A encomenda já não pode ser alterada.");
         }
         BusinessSettings settings = settingsService.getEntity();

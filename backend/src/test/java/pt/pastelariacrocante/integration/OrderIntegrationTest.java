@@ -263,6 +263,38 @@ class OrderIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void pendingPaidOrderCanBeDeliveredDirectly() throws Exception {
+        MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
+        long azevias = productId("Azevias de Grão");
+        String future = TimeUtils.now().plusDays(1).withNano(0).toString();
+        MvcResult created = createUnitOrder(admin, azevias, 1, future);
+        long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        int version = objectMapper.readTree(created.getResponse().getContentAsString()).get("version").asInt();
+
+        MvcResult paid = mockMvc.perform(post("/api/orders/" + orderId + "/payments")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount":1.50,"method":"CASH","version":%d}
+                                """.formatted(version)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paymentStatus").value("PAID"))
+                .andReturn();
+        int paidVersion = objectMapper.readTree(paid.getResponse().getContentAsString()).get("version").asInt();
+
+        mockMvc.perform(patch("/api/orders/" + orderId + "/status")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status":"DELIVERED","version":%d}
+                                """.formatted(paidVersion)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DELIVERED"));
+    }
+
+    @Test
     void paidOrdersCanBeCancelledWithoutRefund() throws Exception {
         MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
         long azevias = productId("Azevias de Grão");

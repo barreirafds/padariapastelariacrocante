@@ -19,7 +19,7 @@ import { listOrders } from "@/services/orders";
 import { isOverdue, formatDate, formatTime } from "@/utils/dates";
 import { getErrorMessage } from "@/utils/errors";
 import { PAYMENT_STATUS_LABEL } from "@/utils/labels";
-import { formatCurrency } from "@/utils/money";
+import { formatCurrency, toCents } from "@/utils/money";
 import { formatPhone } from "@/utils/phone";
 
 const FILTERS: { id: OrderListFilter; label: string }[] = [
@@ -254,11 +254,16 @@ export function OrdersPage() {
 }
 
 function RowActions({ order, actions }: { order: Order; actions: ReturnType<typeof useOrderActions> }) {
-  const closed = order.status === "DELIVERED" || order.status === "CANCELLED";
+  const cancelled = order.status === "CANCELLED";
+  const delivered = order.status === "DELIVERED";
+  const closed = cancelled || delivered;
+  const paid = order.paymentStatus === "PAID" || toCents(order.outstanding) <= 0;
+  const canMarkReady = order.status === "PENDING" || order.status === "IN_PREPARATION";
+
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="md" variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
-      {!closed && (
+      {!cancelled && (
         <Link
           to={`/encomendas/${order.id}/editar`}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold"
@@ -266,8 +271,14 @@ function RowActions({ order, actions }: { order: Order; actions: ReturnType<type
           <Pencil className="h-4 w-4" /> Editar
         </Link>
       )}
-      {!closed && (
+      {!closed && !paid && (
         <Button size="md" variant="success" onClick={() => actions.pay(order)}>Pagar</Button>
+      )}
+      {!closed && canMarkReady && (
+        <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar pronta</Button>
+      )}
+      {!closed && (
+        <Button size="md" variant="success" onClick={() => void actions.deliver(order, false)}>Entregar</Button>
       )}
       {!closed && (
         <Button size="md" variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>
