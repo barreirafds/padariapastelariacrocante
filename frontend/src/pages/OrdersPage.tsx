@@ -285,7 +285,6 @@ function RowActions({ order, actions }: { order: Order; actions: ReturnType<type
       {!closed && (
         <Button size="md" variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>
       )}
-      <Button size="md" variant="gold" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
     </div>
   );
 }
