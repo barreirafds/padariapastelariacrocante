@@ -260,7 +260,7 @@ function RowActions({ order, actions }: { order: Order; actions: ReturnType<type
       <Button size="md" variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
       {!closed && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold"><Pencil className="h-4 w-4" /> Editar</Link>}
       {order.status === "PENDING" && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "IN_PREPARATION" as OrderStatus)}>Em preparação</Button>}
-      {order.status === "IN_PREPARATION" && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Pronta</Button>}
+      {(order.status === "PENDING" || order.status === "IN_PREPARATION") && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Pronta</Button>}
       {order.status === "READY" && <Button size="md" onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
       {order.status === "READY" && order.paymentStatus !== "PAID" && <Button size="md" variant="gold" onClick={() => void actions.deliver(order, true)}>Entregar e marcar como pago</Button>}
       {!closed && order.outstanding !== "0.00" && <Button size="md" variant="secondary" onClick={() => actions.pay(order)}>Pagamento</Button>}

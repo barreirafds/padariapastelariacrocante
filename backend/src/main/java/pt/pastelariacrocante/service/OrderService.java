@@ -57,7 +57,7 @@ public class OrderService {
     private static final Map<OrderStatus, Set<OrderStatus>> TRANSITIONS = new EnumMap<>(OrderStatus.class);
 
     static {
-        TRANSITIONS.put(OrderStatus.PENDING, EnumSet.of(OrderStatus.IN_PREPARATION, OrderStatus.CANCELLED));
+        TRANSITIONS.put(OrderStatus.PENDING, EnumSet.of(OrderStatus.IN_PREPARATION, OrderStatus.READY, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.IN_PREPARATION, EnumSet.of(OrderStatus.READY, OrderStatus.PENDING, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.READY, EnumSet.of(OrderStatus.DELIVERED, OrderStatus.IN_PREPARATION, OrderStatus.CANCELLED));
         TRANSITIONS.put(OrderStatus.DELIVERED, EnumSet.noneOf(OrderStatus.class));

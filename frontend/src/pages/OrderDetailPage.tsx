@@ -183,7 +183,7 @@ export function OrderDetailPage() {
       </section>
       <div className="flex flex-wrap gap-2">
         {order.status === "PENDING" && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "IN_PREPARATION")}>Em preparação</Button>}
-        {order.status === "IN_PREPARATION" && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar como pronta</Button>}
+        {(order.status === "PENDING" || order.status === "IN_PREPARATION") && <Button variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar como pronta</Button>}
         {!closed && order.status === "READY" && <Button onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
         {!closed && order.status === "READY" && order.paymentStatus !== "PAID" && <Button variant="gold" onClick={() => void actions.deliver(order, true)}>Entregar e marcar como pago</Button>}
         {!closed && <Button variant="secondary" onClick={() => actions.pay(order)}>Registar pagamento</Button>}
