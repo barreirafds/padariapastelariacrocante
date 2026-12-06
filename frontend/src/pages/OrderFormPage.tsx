@@ -415,9 +415,9 @@ export function OrderFormPage() {
                 aria-label="Pesquisar produto"
               />
             </label>
-            <div className="mb-3 flex min-w-0 shrink-0 gap-2 overflow-x-auto pb-1">
+            <div className="mb-3 flex min-w-0 shrink-0 flex-wrap gap-2">
               {categories.map((item) => (
-                <button key={item} type="button" className={category === item ? "chip chip-active shrink-0" : "chip shrink-0"} onClick={() => setCategory(item)}>{item}</button>
+                <button key={item} type="button" className={category === item ? "chip chip-active" : "chip"} onClick={() => setCategory(item)}>{item}</button>
               ))}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
