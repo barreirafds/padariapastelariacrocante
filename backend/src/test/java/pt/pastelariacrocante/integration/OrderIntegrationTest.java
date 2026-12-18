@@ -42,7 +42,8 @@ class OrderIntegrationTest extends IntegrationTestSupport {
 
     @Test
     void seedContainsFortyProductsAndBusinessSettings() throws Exception {
-        assertEquals(40, productRepository.count());
+        // V2 seeds 40 products; V6 adds Vianinha, Pão da Avó and Fogaça.
+        assertEquals(43, productRepository.count());
         BusinessSettings settings = businessSettingsRepository.findById(BusinessSettings.SINGLETON_ID).orElseThrow();
         assertEquals("Pastelaria Crocante", settings.getBusinessName());
         assertEquals("507184122", settings.getNif());
