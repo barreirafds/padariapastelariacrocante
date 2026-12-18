@@ -54,12 +54,14 @@ async function salesReport(type: ReportType, from: string, to: string): Promise<
       { key: "revenue", label: "Receita" },
       { key: "collected", label: "Recebido" },
     ],
-    rows: (record.byDay ?? []).map((day) => ({
-      date: day.date,
-      orderCount: day.orderCount,
-      revenue: formatCurrency(day.revenue),
-      collected: formatCurrency(day.collected),
-    })),
+    rows: (record.byDay ?? [])
+      .filter((day) => Number(day.orderCount) > 0)
+      .map((day) => ({
+        date: day.date,
+        orderCount: day.orderCount,
+        revenue: formatCurrency(day.revenue),
+        collected: formatCurrency(day.collected),
+      })),
     summary: [
       { label: "Encomendas", value: String(record.orderCount ?? 0) },
       { label: "Canceladas", value: String(record.cancelledCount ?? 0) },

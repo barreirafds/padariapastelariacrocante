@@ -39,6 +39,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Keep the server session warm so idle use does not expire mid-shift.
+  useEffect(() => {
+    if (!user) return;
+    const tick = () => {
+      void currentUser().then((me) => {
+        if (me) setUser(me);
+      });
+    };
+    const id = window.setInterval(tick, 4 * 60 * 1000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user]);
+
   useEffect(() => onApiEvent((event) => {
     if (event === "unauthorized") {
       setUser(null);
