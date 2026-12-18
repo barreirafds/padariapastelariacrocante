@@ -68,7 +68,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
         mockMvc.perform(get("/api/products/categories").session(admin))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(6)));
+                .andExpect(jsonPath("$", hasSize(7)));
         mockMvc.perform(get("/api/settings").session(admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.businessName").value("Pastelaria Crocante"))
