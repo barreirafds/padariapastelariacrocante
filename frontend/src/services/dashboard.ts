@@ -73,7 +73,7 @@ function compose(orders: Order[], customers: { total: number; created: number })
   const recentPayments = orders.flatMap((order) => order.payments.map((payment) => ({ ...payment, orderId: payment.orderId || order.id })));
 
   for (const order of orders) {
-    const day = order.pickupDateTime.slice(0, 10) || "—";
+    const day = order.pickupDateTime.slice(0, 10) || "-";
     const bucket = byDate.get(day) ?? { value: 0, count: 0 };
     bucket.count += 1;
     if (order.status !== "CANCELLED") bucket.value += toCents(order.total);
@@ -92,7 +92,7 @@ function compose(orders: Order[], customers: { total: number; created: number })
     }
   }
   for (const payment of recentPayments) {
-    const day = payment.createdAt.slice(0, 10) || "—";
+    const day = payment.createdAt.slice(0, 10) || "-";
     const signed = toCents(payment.amount) * (payment.transactionType === "REFUND" ? -1 : 1);
     paymentsByDate.set(day, (paymentsByDate.get(day) ?? 0) + signed);
     const label = PAYMENT_METHOD_LABEL[payment.paymentMethod as PaymentMethod] ?? payment.paymentMethod;

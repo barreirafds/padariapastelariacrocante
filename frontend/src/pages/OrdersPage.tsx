@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Pencil, Printer, Search } from "lucide-react";
-import type { Order, OrderListFilter, OrderStatus, PaymentStatus, Product } from "@/types";
+import type { Order, OrderListFilter, PaymentStatus, Product } from "@/types";
 import { OrderListFilter as Filters, PaymentStatus as PaymentStatusValue } from "@/types";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useOrderActions } from "@/features/orders/useOrderActions";
@@ -19,7 +19,7 @@ import { listOrders } from "@/services/orders";
 import { isOverdue, formatDate, formatTime } from "@/utils/dates";
 import { getErrorMessage } from "@/utils/errors";
 import { PAYMENT_STATUS_LABEL } from "@/utils/labels";
-import { formatCurrency } from "@/utils/money";
+import { formatCurrency, toCents } from "@/utils/money";
 import { formatPhone } from "@/utils/phone";
 
 const FILTERS: { id: OrderListFilter; label: string }[] = [
@@ -134,8 +134,16 @@ export function OrdersPage() {
       </div>
       <div className="panel mb-4 space-y-3 p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-muted" />
-          <TextInput className="pl-10" placeholder="Nome, telefone ou número da encomenda" value={q} onChange={(event) => setParam("q", event.target.value)} aria-label="Pesquisar encomendas" />
+          <label className="flex min-h-12 items-center gap-3 rounded-[10px] border border-line bg-white px-3 focus-within:border-bordeaux focus-within:shadow-[0_0_0_3px_rgba(130,28,36,0.12)]">
+            <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+            <input
+              className="min-h-11 w-full min-w-0 border-0 bg-transparent text-ink outline-none placeholder:text-muted"
+              placeholder="Nome, telefone ou número da encomenda"
+              value={q}
+              onChange={(event) => setParam("q", event.target.value)}
+              aria-label="Pesquisar encomendas"
+            />
+          </label>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="md" onClick={() => setMore((value) => !value)}>Mais filtros</Button>
@@ -204,9 +212,9 @@ export function OrdersPage() {
                     <td>{formatCurrency(order.total)}{order.totalIsEstimated ? " *" : ""}{order.depositWarning ? <span className="mt-1 block text-xs font-semibold text-status-red">Caução em falta</span> : null}</td>
                     <td>{formatCurrency(order.amountPaid)}</td>
                     <td>{formatCurrency(order.outstanding)}</td>
-                    <td><StatusBadge status={order.status} overdue={order.overdue} /></td>
-                    <td><PaymentBadge status={order.paymentStatus} /></td>
-                    <td><RowActions order={order} actions={actions} /></td>
+                    <td className="whitespace-nowrap"><StatusBadge status={order.status} overdue={order.overdue} /></td>
+                    <td className="whitespace-nowrap"><PaymentBadge status={order.paymentStatus} /></td>
+                    <td className="whitespace-nowrap"><RowActions order={order} actions={actions} compact /></td>
                   </tr>
                 ))}
               </tbody>
@@ -245,20 +253,46 @@ export function OrdersPage() {
   );
 }
 
-function RowActions({ order, actions }: { order: Order; actions: ReturnType<typeof useOrderActions> }) {
-  const closed = order.status === "DELIVERED" || order.status === "CANCELLED";
+function RowActions({
+  order,
+  actions,
+  compact = false,
+}: {
+  order: Order;
+  actions: ReturnType<typeof useOrderActions>;
+  compact?: boolean;
+}) {
+  const cancelled = order.status === "CANCELLED";
+  const delivered = order.status === "DELIVERED";
+  const closed = cancelled || delivered;
+  const paid = order.paymentStatus === "PAID"
+    || toCents(order.outstanding) <= 0
+    || toCents(order.amountPaid) >= toCents(order.total);
+  const canMarkReady = order.status === "PENDING" || order.status === "IN_PREPARATION";
+  const editClass = compact
+    ? "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-white px-3 text-sm font-semibold"
+    : "inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold";
+
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button size="md" variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
-      {!closed && <Link to={`/encomendas/${order.id}/editar`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold"><Pencil className="h-4 w-4" /> Editar</Link>}
-      {order.status === "PENDING" && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "IN_PREPARATION" as OrderStatus)}>Em preparação</Button>}
-      {(order.status === "PENDING" || order.status === "IN_PREPARATION") && <Button size="md" variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Pronta</Button>}
-      {order.status === "READY" && <Button size="md" onClick={() => void actions.deliver(order, false)}>Entregar</Button>}
-      {order.status === "READY" && order.paymentStatus !== "PAID" && <Button size="md" variant="gold" onClick={() => void actions.deliver(order, true)}>Entregar e marcar como pago</Button>}
-      {!closed && order.outstanding !== "0.00" && <Button size="md" variant="secondary" onClick={() => actions.pay(order)}>Pagamento</Button>}
-      {order.refundDue !== "0.00" && <Button size="md" variant="secondary" onClick={() => actions.refund(order)}>Reembolso</Button>}
-      {!closed && <Button size="md" variant="ghost" onClick={() => actions.askCancel(order)}>Cancelar</Button>}
-      <Button size="md" variant="ghost" onClick={() => void actions.duplicate(order)}>Duplicar</Button>
+    <div className={compact ? "inline-flex flex-nowrap items-center gap-2 whitespace-nowrap" : "flex flex-wrap gap-2"}>
+      <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => actions.print(order)}>Imprimir</Button>
+      {!cancelled && (
+        <Link to={`/encomendas/${order.id}/editar`} className={editClass}>
+          <Pencil className="h-4 w-4" /> Editar
+        </Link>
+      )}
+      {!closed && !paid && (
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="success" onClick={() => actions.pay(order)}>Pagar</Button>
+      )}
+      {!closed && canMarkReady && (
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="secondary" onClick={() => void actions.changeStatus(order, "READY")}>Marcar pronta</Button>
+      )}
+      {!closed && (
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="success" onClick={() => void actions.deliver(order, false)}>Entregar</Button>
+      )}
+      {!closed && (
+        <Button size="md" className={compact ? "shrink-0 whitespace-nowrap" : undefined} variant="danger" onClick={() => actions.askCancel(order)}>Cancelar</Button>
+      )}
     </div>
   );
 }

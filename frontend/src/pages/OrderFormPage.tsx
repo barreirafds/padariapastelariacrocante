@@ -55,6 +55,8 @@ export function OrderFormPage() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(editing);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -76,9 +78,51 @@ export function OrderFormPage() {
   usePageTitle(editing ? "Editar encomenda" : "Nova encomenda");
   const debouncedPhone = useDebouncedValue(normalizePhone(phone), 350);
 
+  const [productsReloadKey, setProductsReloadKey] = useState(0);
+
   useEffect(() => {
-    listProducts({ active: true, size: 300 }).then((result) => setProducts(result.items)).catch(() => setProducts([]));
-  }, []);
+    let cancelled = false;
+    let attempt = 0;
+
+    async function loadProducts() {
+      setProductsLoading(true);
+      setProductsError(null);
+      try {
+        // Render free tier can cold-start; retry a couple of times before giving up.
+        for (;;) {
+          attempt += 1;
+          try {
+            const result = await listProducts({ active: true, size: 300 });
+            if (cancelled) return;
+            setProducts(result.items);
+            setProductsError(null);
+            if (result.items.length === 0) {
+              setProductsError("Não foram encontrados produtos ativos.");
+            }
+            break;
+          } catch (error) {
+            if (cancelled) return;
+            if (attempt >= 3) {
+              setProducts([]);
+              setProductsError(getErrorMessage(error) || "Não foi possível carregar os produtos.");
+              toast.error("Não foi possível carregar os produtos. Tente novamente.");
+              break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+          }
+        }
+      } finally {
+        if (!cancelled) setProductsLoading(false);
+      }
+    }
+
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+    // toast identity is stable enough for this mount-only load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productsReloadKey]);
 
   useEffect(() => {
     if (!products.length) return;
@@ -264,10 +308,28 @@ export function OrderFormPage() {
 
   if (loading) return <PageSkeleton />;
 
+  const stepNav = (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <Button variant="secondary" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>
+        Anterior
+      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {step < 3 && <Button onClick={goNext}>Seguinte</Button>}
+        {step === 3 && (
+          <>
+            <Button variant="secondary" onClick={() => navigate("/encomendas")}>Cancelar</Button>
+            <Button loading={saving} onClick={() => void save(false)}>Guardar Encomenda</Button>
+            <Button variant="gold" loading={saving} onClick={() => void save(true)}>Guardar e Imprimir</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div>
       <PageHeader title={editing ? "Editar encomenda" : "Nova encomenda"} description="Registo rápido para o balcão." actions={<Link to="/encomendas" className="text-sm font-semibold text-bordeaux">Voltar à lista</Link>} />
-      <ol className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ol className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {STEPS.map((label, index) => (
           <li key={label}>
             <button type="button" className={step === index ? "chip chip-active w-full" : "chip w-full"} onClick={() => setStep(index)}>
@@ -276,6 +338,11 @@ export function OrderFormPage() {
           </li>
         ))}
       </ol>
+
+      {/* Always visible under the stepper — no need to scroll the product list. */}
+      <div className="mb-5 rounded-2xl border border-line bg-white px-3 py-3 shadow-sm">
+        {stepNav}
+      </div>
 
       {step === 0 && (
         <section className="panel space-y-4 p-4 sm:p-6">
@@ -312,7 +379,7 @@ export function OrderFormPage() {
               ))}
             </div>
           )}
-          {debouncedPhone.length >= 6 && matches.length === 0 && <p className="text-sm text-muted">Novo cliente — será criado ao guardar a encomenda.</p>}
+          {debouncedPhone.length >= 6 && matches.length === 0 && <p className="text-sm text-muted">Novo cliente - será criado ao guardar a encomenda.</p>}
         </section>
       )}
 
@@ -336,28 +403,49 @@ export function OrderFormPage() {
       )}
 
       {step === 2 && (
-        <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-          <div className="panel p-4">
-            <div className="relative mb-3">
-              <Search className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-muted" />
-              <TextInput className="pl-10" placeholder="Pesquisar produto" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Pesquisar produto" />
-            </div>
-            <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+        <section className="grid min-w-0 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className="panel flex min-w-0 max-h-[min(60vh,560px)] flex-col overflow-hidden p-4">
+            <label className="mb-3 flex min-h-12 shrink-0 items-center gap-3 rounded-[10px] border border-line bg-white px-3 focus-within:border-bordeaux focus-within:shadow-[0_0_0_3px_rgba(130,28,36,0.12)]">
+              <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+              <input
+                className="min-h-11 w-full min-w-0 border-0 bg-transparent text-ink outline-none placeholder:text-muted"
+                placeholder="Pesquisar produto"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label="Pesquisar produto"
+              />
+            </label>
+            <div className="mb-3 flex min-w-0 shrink-0 flex-wrap gap-2">
               {categories.map((item) => (
-                <button key={item} type="button" className={category === item ? "chip chip-active shrink-0" : "chip shrink-0"} onClick={() => setCategory(item)}>{item}</button>
+                <button key={item} type="button" className={category === item ? "chip chip-active" : "chip"} onClick={() => setCategory(item)}>{item}</button>
               ))}
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {visibleProducts.map((product) => (
-                <button key={product.id} type="button" className="rounded-xl border border-line bg-white px-3 py-3 text-left hover:border-bordeaux" onClick={() => addProduct(product)}>
-                  <span className="block font-semibold">{product.name}</span>
-                  <span className="text-sm text-muted">{product.categoryName} · {formatProductPrice(product)}</span>
-                </button>
-              ))}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {visibleProducts.map((product) => (
+                  <button key={product.id} type="button" className="rounded-xl border border-line bg-white px-3 py-3 text-left hover:border-bordeaux" onClick={() => addProduct(product)}>
+                    <span className="block font-semibold">{product.name}</span>
+                    <span className="text-sm text-muted">{product.categoryName} - {formatProductPrice(product)}</span>
+                  </button>
+                ))}
+              </div>
+              {productsLoading && (
+                <p className="py-8 text-center text-sm text-muted">A carregar produtos...</p>
+              )}
+              {!productsLoading && productsError && (
+                <div className="space-y-3 py-6 text-center">
+                  <p className="text-sm text-status-red">{productsError}</p>
+                  <Button type="button" variant="secondary" onClick={() => setProductsReloadKey((key) => key + 1)}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              )}
+              {!productsLoading && !productsError && visibleProducts.length === 0 && (
+                <p className="py-8 text-center text-sm text-muted">Nenhum produto encontrado.</p>
+              )}
             </div>
-            {visibleProducts.length === 0 && <p className="py-8 text-center text-sm text-muted">Nenhum produto encontrado.</p>}
           </div>
-          <div className="space-y-3">
+          <div className="max-h-[min(60vh,560px)] min-w-0 space-y-3 overflow-y-auto overscroll-contain xl:pr-1">
             {errors.items && <p className="text-sm text-status-red">{errors.items}</p>}
             {items.length === 0 && <div className="panel p-6 text-sm text-muted">Os produtos da encomenda aparecem aqui.</div>}
             {items.map((item) => {
@@ -376,7 +464,7 @@ export function OrderFormPage() {
                   </div>
                   {item.pricingType === "HYBRID" && (
                     <div className="mt-3 rounded-xl bg-gold-50 px-3 py-3 text-sm">
-                      <p className="font-semibold">Sonhos — preço variável</p>
+                      <p className="font-semibold">Sonhos - preço variável</p>
                       <p className="mt-1">Até { (item.hybridThreshold ?? 5) - 1 } unidades: {formatCurrency(item.pricePerUnit)} por unidade. A partir de {item.hybridThreshold ?? 5} unidades no total da encomenda: {formatCurrency(item.pricePerKg)} por quilograma.</p>
                       <p className="mt-1 font-semibold">{mode === "WEIGHT" ? "Preço por peso ativo." : "Preço por unidade ativo."}</p>
                     </div>
@@ -478,19 +566,6 @@ export function OrderFormPage() {
         </section>
       )}
 
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-between">
-        <Button variant="secondary" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>Anterior</Button>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          {step < 3 && <Button onClick={goNext}>Seguinte</Button>}
-          {step === 3 && (
-            <>
-              <Button variant="secondary" onClick={() => navigate("/encomendas")}>Cancelar</Button>
-              <Button loading={saving} onClick={() => void save(false)}>Guardar Encomenda</Button>
-              <Button variant="gold" loading={saving} onClick={() => void save(true)}>Guardar e Imprimir</Button>
-            </>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

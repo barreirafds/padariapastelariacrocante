@@ -1,4 +1,5 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Printer } from "lucide-react";
 import type { Order, PrintFormat, ReceiptCopy } from "@/types";
 import { ReceiptCopy as ReceiptCopyValue, PrintFormat as PrintFormatValue } from "@/types";
@@ -11,6 +12,7 @@ interface PrintRequest {
   order: Order;
   copies: ReceiptCopy[];
   format: PrintFormat;
+  saveAsPdf: boolean;
 }
 
 interface PrintContextValue {
@@ -22,7 +24,9 @@ const PrintContext = createContext<PrintContextValue | null>(null);
 export function PrintProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
   const [request, setRequest] = useState<PrintRequest | null>(null);
-  const [draft, setDraft] = useState<PrintRequest | null>(null);
+  const [draft, setDraft] = useState<Omit<PrintRequest, "saveAsPdf"> | null>(null);
+  const printingRef = useRef(false);
+  const cleanedRef = useRef(false);
 
   const openReceipt = (order: Order) => {
     const copies: ReceiptCopy[] = [];
@@ -43,26 +47,74 @@ export function PrintProvider({ children }: { children: ReactNode }) {
 
   const printNow = (copies: ReceiptCopy[], saveAsPdf: boolean) => {
     if (!draft || copies.length === 0) return;
-    const next = { ...draft, copies };
-    setDraft(next);
-    setRequest(next);
-    window.setTimeout(() => {
-      document.body.classList.add("printing-receipt");
-      document.title = saveAsPdf ? `${draft.order.orderNumber || "encomenda"}.pdf` : "Pastelaria Crocante";
-      window.print();
-      document.body.classList.remove("printing-receipt");
-      document.title = "Pastelaria Crocante";
-    }, 50);
+    // Close the modal first so it cannot appear in the print surface.
+    setDraft(null);
+    cleanedRef.current = false;
+    setRequest({ ...draft, copies, saveAsPdf });
   };
 
-  const value = useMemo(() => ({ openReceipt }), [settings.enableCustomerCopy, settings.enableInternalCopy, settings.printFormat]);
+  useEffect(() => {
+    if (!request || printingRef.current) return;
+    printingRef.current = true;
+    const previousTitle = document.title;
+    document.title = request.saveAsPdf
+      ? `${request.order.orderNumber || "encomenda"}.pdf`
+      : "Pastelaria Crocante";
+    document.body.classList.add("printing-receipt");
+
+    const cleanup = () => {
+      if (cleanedRef.current) return;
+      cleanedRef.current = true;
+      document.body.classList.remove("printing-receipt");
+      document.title = previousTitle;
+      printingRef.current = false;
+      setRequest(null);
+      window.removeEventListener("afterprint", cleanup);
+    };
+
+    window.addEventListener("afterprint", cleanup);
+
+    const timer = window.setTimeout(() => {
+      window.print();
+      // Fallback if afterprint never fires (some mobile browsers).
+      window.setTimeout(cleanup, 1500);
+    }, 100);
+
+    return () => {
+      window.clearTimeout(timer);
+      cleanup();
+    };
+  }, [request]);
+
+  const value = useMemo(
+    () => ({ openReceipt }),
+    [settings.enableCustomerCopy, settings.enableInternalCopy, settings.printFormat],
+  );
+
+  const printPortal =
+    typeof document !== "undefined"
+      ? createPortal(
+          <div className="print-root" aria-hidden={!request}>
+            {request?.copies.map((copy) => (
+              <ReceiptDocument
+                key={copy}
+                order={request.order}
+                settings={settings}
+                copy={copy}
+                format={request.format}
+              />
+            ))}
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <PrintContext.Provider value={value}>
       {children}
       {draft && (
         <Modal title="Imprimir encomenda" onClose={() => setDraft(null)}>
-          <div className="space-y-4">
+          <div className="space-y-4 no-print">
             <fieldset>
               <legend className="field-label">Formato</legend>
               <div className="flex flex-wrap gap-2">
@@ -71,7 +123,12 @@ export function PrintProvider({ children }: { children: ReactNode }) {
                   [PrintFormatValue.MM80, "80 mm"],
                   [PrintFormatValue.A4, "A4"],
                 ] as const).map(([value, label]) => (
-                  <button key={value} type="button" className={draft.format === value ? "chip chip-active" : "chip"} onClick={() => setDraft({ ...draft, format: value })}>
+                  <button
+                    key={value}
+                    type="button"
+                    className={draft.format === value ? "chip chip-active" : "chip"}
+                    onClick={() => setDraft({ ...draft, format: value })}
+                  >
                     {label}
                   </button>
                 ))}
@@ -92,22 +149,37 @@ export function PrintProvider({ children }: { children: ReactNode }) {
                 ))}
               </div>
             </fieldset>
-            <p className="text-xs text-muted">A cópia de produção omite preços, pagamentos e dados pessoais desnecessários. Este documento não serve de fatura.</p>
+            <p className="text-xs text-muted">
+              A cópia de produção omite preços, pagamentos e dados pessoais desnecessários. Este documento não serve de fatura.
+            </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-              <Button variant="secondary" icon={<Printer className="h-4 w-4" />} disabled={draft.copies.length === 0} onClick={() => printNow(draft.copies, false)}>Imprimir</Button>
-              <Button disabled={draft.copies.length === 0} onClick={() => printNow(draft.copies, true)}>Guardar em PDF</Button>
-              <Button variant="secondary" onClick={() => printNow([ReceiptCopyValue.CUSTOMER, ReceiptCopyValue.INTERNAL, ReceiptCopyValue.PRODUCTION], false)}>
+              <Button
+                variant="secondary"
+                icon={<Printer className="h-4 w-4" />}
+                disabled={draft.copies.length === 0}
+                onClick={() => printNow(draft.copies, false)}
+              >
+                Imprimir
+              </Button>
+              <Button disabled={draft.copies.length === 0} onClick={() => printNow(draft.copies, true)}>
+                Guardar em PDF
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  printNow(
+                    [ReceiptCopyValue.CUSTOMER, ReceiptCopyValue.INTERNAL, ReceiptCopyValue.PRODUCTION],
+                    false,
+                  )
+                }
+              >
                 Imprimir todas
               </Button>
             </div>
           </div>
         </Modal>
       )}
-      <div className="print-root" aria-hidden={!request}>
-        {request?.copies.map((copy) => (
-          <ReceiptDocument key={copy} order={request.order} settings={settings} copy={copy} format={request.format} />
-        ))}
-      </div>
+      {printPortal}
     </PrintContext.Provider>
   );
 }

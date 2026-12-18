@@ -193,7 +193,7 @@ export function ProductsPage() {
                     <p className="font-semibold">{product.name}</p>
                     {product.description && <p className="text-xs text-muted">{product.description}</p>}
                   </td>
-                  <td>{product.categoryName || "—"}</td>
+                  <td>{product.categoryName || "-"}</td>
                   <td>{PRICING_TYPE_LABEL[product.pricingType]}</td>
                   <td className="font-semibold">{formatProductPrice(product)}</td>
                   <td>{product.active ? "Ativo" : "Inativo"}</td>

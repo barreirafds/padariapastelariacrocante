@@ -132,7 +132,7 @@ export function DashboardPage() {
                   {data.recentPayments.map((payment) => (
                     <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                       <span>{formatDateTime(payment.createdAt)} · {PAYMENT_METHOD_LABEL[payment.paymentMethod]}</span>
-                      <span className="font-semibold">{payment.transactionType === "REFUND" ? "−" : ""}{formatCurrency(payment.amount)}</span>
+                      <span className="font-semibold">{payment.transactionType === "REFUND" ? "-" : ""}{formatCurrency(payment.amount)}</span>
                     </li>
                   ))}
                 </ul>

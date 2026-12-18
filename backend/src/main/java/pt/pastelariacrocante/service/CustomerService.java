@@ -21,14 +21,18 @@ import pt.pastelariacrocante.repository.CustomerRepository;
 import pt.pastelariacrocante.repository.MarketingConsentRepository;
 import pt.pastelariacrocante.repository.OrderRepository;
 import pt.pastelariacrocante.security.UserPrincipal;
+import pt.pastelariacrocante.util.MoneyUtils;
 import pt.pastelariacrocante.util.PhoneUtils;
 import pt.pastelariacrocante.util.TextUtils;
 import pt.pastelariacrocante.util.TimeUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -77,13 +81,18 @@ public class CustomerService {
             }
             return cb.and(predicates.toArray(jakarta.persistence.criteria.Predicate[]::new));
         };
-        Page<CustomerResponse> page = customerRepository.findAll(specification, pageable).map(CustomerResponse::from);
+        Page<Customer> customers = customerRepository.findAll(specification, pageable);
+        Map<Long, CustomerResponse.Stats> stats = statsFor(customers.getContent());
+        Page<CustomerResponse> page = customers.map(customer ->
+                CustomerResponse.from(customer, stats.getOrDefault(customer.getId(), CustomerResponse.Stats.empty())));
         return PageResponse.of(page);
     }
 
     @Transactional(readOnly = true)
     public CustomerResponse get(Long id) {
-        return CustomerResponse.from(find(id));
+        Customer customer = find(id);
+        Map<Long, CustomerResponse.Stats> stats = statsFor(List.of(customer));
+        return CustomerResponse.from(customer, stats.getOrDefault(id, CustomerResponse.Stats.empty()));
     }
 
     @Transactional
@@ -219,6 +228,23 @@ public class CustomerService {
         auditService.record(AuditAction.CUSTOMER_EXPORTED, "Customer", null,
                 "Exportados " + customers.size() + " clientes", ip, actor);
         return csv.toString();
+    }
+
+    private Map<Long, CustomerResponse.Stats> statsFor(List<Customer> customers) {
+        if (customers.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> ids = customers.stream().map(Customer::getId).toList();
+        Map<Long, CustomerResponse.Stats> stats = new HashMap<>();
+        for (Object[] row : orderRepository.aggregateStatsByCustomerIds(ids)) {
+            Long customerId = (Long) row[0];
+            long orderCount = ((Number) row[1]).longValue();
+            BigDecimal totalOrderValue = MoneyUtils.money((BigDecimal) row[2]);
+            BigDecimal totalPaid = MoneyUtils.money((BigDecimal) row[3]);
+            LocalDateTime lastOrderAt = (LocalDateTime) row[4];
+            stats.put(customerId, new CustomerResponse.Stats(orderCount, totalOrderValue, totalPaid, lastOrderAt));
+        }
+        return stats;
     }
 
     private void apply(Customer customer, CustomerRequest request) {

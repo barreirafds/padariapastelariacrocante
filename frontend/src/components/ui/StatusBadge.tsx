@@ -13,7 +13,7 @@ const orderClass: Record<OrderStatus, string> = {
 export function StatusBadge({ status, overdue = false }: { status: OrderStatus; overdue?: boolean }) {
   if (overdue && status !== "DELIVERED" && status !== "CANCELLED") {
     return (
-      <span className="inline-flex items-center gap-1">
+      <span className="inline-flex flex-nowrap items-center gap-1 whitespace-nowrap">
         <span className={cn("inline-flex rounded-full px-2.5 py-1 text-xs font-bold", orderClass[status])}>{ORDER_STATUS_LABEL[status]}</span>
         <span className="inline-flex rounded-full bg-status-red-50 px-2.5 py-1 text-xs font-bold text-status-red">Em Atraso</span>
       </span>

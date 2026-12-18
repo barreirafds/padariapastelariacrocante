@@ -21,7 +21,7 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/45 p-3 sm:items-center" role="presentation" onMouseDown={onClose}>
+    <div className="no-print fixed inset-0 z-[70] flex items-end justify-center bg-ink/45 p-3 sm:items-center" role="presentation" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"

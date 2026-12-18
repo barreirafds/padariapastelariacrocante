@@ -330,6 +330,17 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
                 .andReturn();
         JsonNode openOrder = objectMapper.readTree(order.getResponse().getContentAsString());
 
+        mockMvc.perform(get("/api/customers/" + ritaId).session(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderCount").value(1))
+                .andExpect(jsonPath("$.totalOrderValue", closeTo(1.50, 0.001)))
+                .andExpect(jsonPath("$.lastOrderAt").value("2099-04-04T12:00:00"));
+
+        mockMvc.perform(get("/api/customers").session(admin).param("q", "Rita Aberta"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].orderCount").value(1))
+                .andExpect(jsonPath("$.content[0].totalOrderValue", closeTo(1.50, 0.001)));
+
         mockMvc.perform(post("/api/customers/" + ritaId + "/anonymize")
                         .session(admin)
                         .with(csrf()))

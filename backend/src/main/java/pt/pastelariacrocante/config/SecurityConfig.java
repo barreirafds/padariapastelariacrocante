@@ -71,7 +71,13 @@ public class SecurityConfig {
             throws Exception {
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookiePath("/");
-        csrfRepository.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(false).httpOnly(false).path("/"));
+        // Cross-origin SPA (e.g. Vercel → Render) needs SameSite=None; Secure.
+        // Same-origin / proxied setups can keep Lax via env defaults.
+        String csrfSameSite = System.getenv().getOrDefault("CSRF_COOKIE_SAME_SITE", "Lax");
+        boolean csrfSecure = Boolean.parseBoolean(
+                System.getenv().getOrDefault("CSRF_COOKIE_SECURE", "false"));
+        csrfRepository.setCookieCustomizer(cookie ->
+                cookie.sameSite(csrfSameSite).secure(csrfSecure).httpOnly(false).path("/"));
 
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);

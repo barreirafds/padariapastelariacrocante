@@ -212,6 +212,7 @@ function PaymentModal({
 function CancelModal({ order, busy, onClose, onSubmit }: { order: Order; busy: boolean; onClose: () => void; onSubmit: (reason: string) => void }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const paid = toCents(order.amountPaid) > 0;
   return (
     <Modal title="Cancelar encomenda" onClose={onClose}>
       <form
@@ -226,6 +227,11 @@ function CancelModal({ order, busy, onClose, onSubmit }: { order: Order; busy: b
         }}
       >
         <p className="text-sm text-muted">A encomenda {order.orderNumber || order.id} deixa de entrar na produção e no valor ativo.</p>
+        {paid && (
+          <p className="rounded-xl bg-gold-50 px-3 py-2 text-sm text-ink">
+            Aviso: já foram recebidos {formatCurrency(order.amountPaid)}. Pode cancelar na mesma; se for preciso, registe o reembolso depois.
+          </p>
+        )}
         <Field label="Motivo" error={error}>
           <TextArea value={reason} onChange={(event) => setReason(event.target.value)} required />
         </Field>

@@ -98,7 +98,7 @@ export function ReportsPage() {
           {report && (
             <article className="panel overflow-x-auto p-4 report-print">
               <h2 className="mb-1 text-lg font-semibold">{report.title || reportTitle(type)}</h2>
-              <p className="mb-3 text-sm text-muted">{from} — {to}</p>
+              <p className="mb-3 text-sm text-muted">{from} - {to}</p>
               {report.summary.length > 0 && (
                 <dl className="mb-4 grid gap-2 sm:grid-cols-3">
                   {report.summary.map((item) => <div key={item.label} className="rounded-xl bg-cream px-3 py-2"><dt className="text-xs text-muted">{item.label}</dt><dd className="font-semibold">{item.value}</dd></div>)}
@@ -111,7 +111,7 @@ export function ReportsPage() {
                   </thead>
                   <tbody>
                     {report.rows.map((row, index) => (
-                      <tr key={index}>{report.columns.map((column) => <td key={column.key}>{row[column.key] ?? "—"}</td>)}</tr>
+                      <tr key={index}>{report.columns.map((column) => <td key={column.key}>{row[column.key] ?? "-"}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
