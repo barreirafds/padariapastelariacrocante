@@ -14,6 +14,8 @@ import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
 
+    boolean existsByOrderNumber(String orderNumber);
+
     @Query("""
             select distinct o from Order o
             left join fetch o.items
