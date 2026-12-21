@@ -902,6 +902,426 @@
           "notes": null
         }
       ]
+    },
+    {
+      "orderNumber": "ENC-2026-000036",
+      "customerName": "João Canneto",
+      "customerPhone": "938182693",
+      "pickupAt": "2026-12-24T10:30:00",
+      "notes": "Nota papel N.º 3023.",
+      "items": [
+        {
+          "product": "Hallaca",
+          "quantity": "10",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Pão de Jamón",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Peso estimado 1 kg/un"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000037",
+      "customerName": "Célia Machado",
+      "customerPhone": "919461695",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3021. Extra na nota: 6 cachitos — produto não no catálogo.",
+      "items": [
+        {
+          "product": "Hallaca",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Pão de Jamón",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Peso estimado 1 kg/un"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000038",
+      "customerName": "Helena",
+      "customerPhone": "963370916",
+      "pickupAt": "2026-12-24T07:00:00",
+      "notes": "Nota papel N.º 3027.",
+      "items": [
+        {
+          "product": "Broa Espécie",
+          "quantity": "10",
+          "weightKg": "1.000",
+          "notes": "Peso estimado (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000039",
+      "customerName": "Vera Carvalho",
+      "customerPhone": "926773729",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3030.",
+      "items": [
+        {
+          "product": "Pudim de Ovos",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000040",
+      "customerName": "Carlos Santos",
+      "customerPhone": "938201693",
+      "pickupAt": "2026-12-24T08:00:00",
+      "notes": "Nota papel N.º 3065.",
+      "items": [
+        {
+          "product": "Fatias Douradas",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000041",
+      "customerName": "Lurdes",
+      "customerPhone": "967827462",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3062.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "sem frutos secos / pequeno; peso estimado"
+        },
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "escrito «escangalhado»"
+        },
+        {
+          "product": "Tronco de Natal de Chocolate",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "pequeno; peso estimado"
+        },
+        {
+          "product": "Fogaça",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Peso estimado (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000042",
+      "customerName": "Helder Pereira",
+      "customerPhone": "919254774",
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3061.",
+      "items": [
+        {
+          "product": "Pão de Forma",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": "Preço unitário provisório"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000043",
+      "customerName": "Felicidade Mota",
+      "customerPhone": "933418987",
+      "pickupAt": "2026-12-24T10:30:00",
+      "notes": "Nota papel N.º 3053.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        },
+        {
+          "product": "Hallaca",
+          "quantity": "10",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000044",
+      "customerName": "Alexandra",
+      "customerPhone": "911583438",
+      "pickupAt": "2026-12-30T10:00:00",
+      "notes": "Nota papel N.º 3029. Extra na nota: 1 ponche crema — produto não no catálogo.",
+      "items": [
+        {
+          "product": "Hallaca",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000045",
+      "customerName": "Caterina Panc",
+      "customerPhone": "917722900",
+      "pickupAt": "2026-12-24T07:00:00",
+      "notes": "Nota papel N.º 3008.",
+      "items": [
+        {
+          "product": "Hallaca",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000046",
+      "customerName": "Pedro",
+      "customerPhone": "963404678",
+      "pickupAt": "2026-12-24T09:00:00",
+      "notes": "Nota papel N.º 3038.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.500",
+          "notes": "Grande; peso estimado"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000047",
+      "customerName": "Joana",
+      "customerPhone": "966207044",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3040. Extra na nota: 1 mil-folhas grande — produto não no catálogo.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Tronco de Natal de Chocolate",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000048",
+      "customerName": "Ana Magina",
+      "customerPhone": "919013263",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3041.",
+      "items": [
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Bola de Carne",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado"
+        },
+        {
+          "product": "Vianinha",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": "escrito «Vianas»"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000049",
+      "customerName": "Ana Paula Abreu",
+      "customerPhone": "939328579",
+      "pickupAt": "2026-12-24T13:00:00",
+      "notes": "Nota papel N.º 3043. Ano na nota 2025; usado 2026. Bem cozido.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Bem cozido; peso estimado 1 kg/un"
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "12",
+          "weightKg": "0.900",
+          "notes": "Peso estimado na importação (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000050",
+      "customerName": "Manuela Mota",
+      "customerPhone": "914927253",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3044.",
+      "items": [
+        {
+          "product": "Fatias Douradas",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Molotof de Doce de Ovos",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Tronco de Natal de Doce de Ovos",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Miniaturas Salgadas de Fiambre",
+          "quantity": "6",
+          "weightKg": "0.300",
+          "notes": "Peso estimado"
+        },
+        {
+          "product": "Miniaturas Salgadas de Salsicha",
+          "quantity": "6",
+          "weightKg": "0.300",
+          "notes": "Peso estimado"
+        },
+        {
+          "product": "Miniaturas Salgadas de Chourição",
+          "quantity": "6",
+          "weightKg": "0.300",
+          "notes": "escrito chouriço; peso estimado"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000051",
+      "customerName": "Dora Dias",
+      "customerPhone": "962996178",
+      "pickupAt": "2026-12-24T07:00:00",
+      "notes": "Nota papel N.º 3028.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "10",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Torta Brigadeiro",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Bola de Carne",
+          "quantity": "1",
+          "weightKg": "0.800",
+          "notes": "0,8 kg"
+        },
+        {
+          "product": "Fogaça",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "fatiadas; peso estimado"
+        }
+      ]
     }
   ]
 }
