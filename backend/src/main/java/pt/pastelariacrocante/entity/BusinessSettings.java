@@ -24,7 +24,8 @@ public class BusinessSettings {
     public static final int DEFAULT_SEASONAL_START_MONTH = 12;
     public static final int DEFAULT_SEASONAL_START_DAY = 2;
     public static final int DEFAULT_SEASONAL_END_MONTH = 12;
-    public static final int DEFAULT_SEASONAL_END_DAY = 21;
+    /** Through Boxing Day so Christmas Eve pickups stay in the seasonal window. */
+    public static final int DEFAULT_SEASONAL_END_DAY = 26;
 
     private static final Set<String> PRINT_FORMATS = Set.of("A4", "MM58", "MM80");
 

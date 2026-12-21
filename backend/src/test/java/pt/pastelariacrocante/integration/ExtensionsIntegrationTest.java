@@ -47,7 +47,7 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
                     .andExpect(jsonPath("$.seasonalOrdersEnabled").value(true))
                     .andExpect(jsonPath("$.seasonalStartMonth").value(12))
                     .andExpect(jsonPath("$.seasonalStartDay").value(2))
-                    .andExpect(jsonPath("$.seasonalEndDay").value(21));
+                    .andExpect(jsonPath("$.seasonalEndDay").value(26));
 
             mockMvc.perform(put("/api/settings")
                             .session(admin)

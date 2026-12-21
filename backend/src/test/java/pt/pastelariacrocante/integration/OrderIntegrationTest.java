@@ -63,7 +63,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         assertEquals(12, settings.getSeasonalStartMonth());
         assertEquals(2, settings.getSeasonalStartDay());
         assertEquals(12, settings.getSeasonalEndMonth());
-        assertEquals(21, settings.getSeasonalEndDay());
+        assertEquals(26, settings.getSeasonalEndDay());
 
         MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
         mockMvc.perform(get("/api/products/categories").session(admin))
@@ -80,7 +80,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.seasonalStartMonth").value(12))
                 .andExpect(jsonPath("$.seasonalStartDay").value(2))
                 .andExpect(jsonPath("$.seasonalEndMonth").value(12))
-                .andExpect(jsonPath("$.seasonalEndDay").value(21));
+                .andExpect(jsonPath("$.seasonalEndDay").value(26));
     }
 
     @Test
