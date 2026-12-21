@@ -399,6 +399,7 @@ export interface ProductionLine {
   orderItemId: number | null;
   orderId: number | null;
   orderNumber: string;
+  customerName: string;
   pickupTime: string;
   quantity: number;
   estimatedWeight: string | null;

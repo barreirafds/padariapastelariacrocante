@@ -1,6 +1,6 @@
 import type { PricingType, ProductionDay, ProductionLine, ProductionPeriod } from "@/types";
 import { api } from "@/services/api";
-import { toCsv } from "@/utils/csv";
+import { downloadText, toCsv } from "@/utils/csv";
 
 interface ProductionQuery {
   date: string;
@@ -44,6 +44,24 @@ export async function exportProduction(params: ProductionQuery): Promise<Blob> {
   return new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
 }
 
+/** CSV detalhado: uma linha por encomenda que contém o produto. */
+export function exportProductionProductDetail(
+  productName: string,
+  lines: { orderNumber: string; customerName: string; quantity: number; estimatedWeight: string | null; pickupTime: string; notes: string }[],
+  date: string,
+): void {
+  const rows = lines.map((line) => ({
+    "Nº encomenda": line.orderNumber,
+    Cliente: line.customerName,
+    Quantidade: line.quantity,
+    "Peso (kg)": line.estimatedWeight ?? "",
+    Hora: line.pickupTime,
+    Notas: line.notes,
+  }));
+  const safeName = productName.replace(/[^\wÀ-ÿ\- ]+/g, "").trim().replace(/\s+/g, "-") || "produto";
+  downloadText(toCsv(rows), `producao-${safeName}-${date}.csv`);
+}
+
 function mapProduction(data: unknown, fallbackDate: string, category?: string): ProductionDay {
   const record = data && typeof data === "object" ? data as Record<string, unknown> : {};
   const orders = Array.isArray(record.orders) ? record.orders : [];
@@ -68,6 +86,7 @@ function mapProduction(data: unknown, fallbackDate: string, category?: string): 
             orderItemId: line.id == null ? null : Number(line.id),
             orderId: order.id == null ? null : Number(order.id),
             orderNumber: String(order.orderNumber ?? ""),
+            customerName: String(order.customerName ?? ""),
             pickupTime: pickup.length >= 16 ? pickup.slice(11, 16) : "",
             quantity,
             estimatedWeight: line.weightKg == null || line.weightKg === "" ? null : String(line.weightKg),

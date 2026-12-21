@@ -605,6 +605,7 @@ function normalizeProductionLine(data: unknown): ProductionLine {
     orderItemId: record.orderItemId == null ? null : num(record.orderItemId),
     orderId: record.orderId == null ? null : num(record.orderId),
     orderNumber: str(record.orderNumber ?? record.reference),
+    customerName: str(record.customerName ?? record.customer),
     pickupTime: str(record.pickupTime ?? record.time),
     quantity: num(record.quantity),
     estimatedWeight: record.estimatedWeight == null || record.estimatedWeight === "" ? null : str(record.estimatedWeight),
