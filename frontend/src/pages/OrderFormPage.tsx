@@ -14,7 +14,8 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { listProducts } from "@/services/catalog";
 import { lookupCustomers } from "@/services/customers";
-import { createOrder, getOrder, registerPayment, updateOrder, type ApiOrderItem } from "@/services/orders";
+import { createOrder, getOrder, listOrders, registerPayment, updateOrder, type ApiOrderItem } from "@/services/orders";
+import { notesWithPaperNumber, notesWithoutPaperNumber, paperNumberFromNotes } from "@/utils/paperNumber";
 import { formatLongDate, isWithinSeason, lisbonToday, splitDateTime } from "@/utils/dates";
 import { getErrorMessage } from "@/utils/errors";
 import { formatProductPrice } from "@/utils/labels";
@@ -58,6 +59,7 @@ export function OrderFormPage() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<number | null>(null);
+  const [paperNumber, setPaperNumber] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -146,12 +148,13 @@ export function OrderFormPage() {
         if (!active) return;
         const pickup = splitDateTime(order.pickupDateTime);
         setCustomerId(order.customerId);
+        setPaperNumber(order.paperNumber || paperNumberFromNotes(order.notes));
         setName(order.customerName);
         setPhone(order.customerPhone);
         setEmail(order.customerEmail);
         setDate(pickup.date || lisbonToday());
         setTime(pickup.time || "15:00");
-        setNotes(order.notes);
+        setNotes(notesWithoutPaperNumber(order.notes));
         setVersion(order.version);
         setItems(order.items.map((item) => ({
           key: crypto.randomUUID(),
@@ -214,6 +217,9 @@ export function OrderFormPage() {
 
   function validate(target = step): Record<string, string> {
     const next: Record<string, string> = {};
+    if (target >= 0 && paperNumber.trim() && !/^\d{1,10}$/.test(paperNumber.trim())) {
+      next.paperNumber = "O n.º do papel deve ter apenas algarismos.";
+    }
     if (target >= 0 && !name.trim()) next.name = "Indique o nome do cliente.";
     if (target >= 0 && normalizePhone(phone).length < 9) next.phone = "Indique um número de telefone válido.";
     if (target >= 1 && !date) next.date = "Indique a data de recolha.";
@@ -232,7 +238,7 @@ export function OrderFormPage() {
   function goNext() {
     const next = validate(step);
     setErrors(next);
-    if (next.name || next.phone) {
+    if (next.paperNumber || next.name || next.phone) {
       setStep(0);
       return;
     }
@@ -265,20 +271,39 @@ export function OrderFormPage() {
     const next = validate(3);
     setErrors(next);
     if (Object.keys(next).length) {
-      if (next.name || next.phone) setStep(0);
+      if (next.paperNumber || next.name || next.phone) setStep(0);
       else if (next.date || next.time) setStep(1);
       else setStep(2);
       return;
     }
     lock.current = true;
     setSaving(true);
+    const paper = paperNumber.trim();
+    if (paper) {
+      try {
+        const found = await listOrders({ q: paper, size: 20 });
+        const duplicate = found.items.find((order) => order.paperNumber === paper && String(order.id) !== String(id ?? ""));
+        if (duplicate) {
+          setErrors({ paperNumber: `O n.º de papel ${paper} já está na encomenda ${duplicate.orderNumber || duplicate.id}.` });
+          setStep(0);
+          lock.current = false;
+          setSaving(false);
+          return;
+        }
+      } catch (error) {
+        toast.error(getErrorMessage(error));
+        lock.current = false;
+        setSaving(false);
+        return;
+      }
+    }
     try {
       const payload = {
         customerId,
         customerName: name.trim(),
         customerPhone: normalizePhone(phone),
         pickupAt: `${date}T${time.slice(0, 5)}:00`,
-        notes: notes.trim() || null,
+        notes: notesWithPaperNumber(paper, notes),
         version: editing ? version : undefined,
         items: items.map((item) => toApiItem(item, items)),
       };
@@ -346,6 +371,14 @@ export function OrderFormPage() {
 
       {step === 0 && (
         <section className="panel space-y-4 p-4 sm:p-6">
+          <Field label="Nº do papel" error={errors.paperNumber} hint="Número escrito na nota de papel. Pode ficar vazio.">
+            <TextInput
+              inputMode="numeric"
+              value={paperNumber}
+              onChange={(event) => setPaperNumber(event.target.value.replace(/\D/g, "").slice(0, 10))}
+              placeholder="Ex.: 3090"
+            />
+          </Field>
           <Field label="Nome do Cliente" error={errors.name}>
             <TextInput value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
           </Field>
@@ -532,7 +565,7 @@ export function OrderFormPage() {
       {step === 3 && (
         <section className="panel space-y-4 p-4 sm:p-6">
           <div className="rounded-2xl bg-cream px-4 py-4">
-            <p className="text-sm text-muted">{name} · {formatPhone(phone)}</p>
+            <p className="text-sm text-muted">{paperNumber.trim() ? `Nº papel ${paperNumber.trim()} · ` : ""}{name} · {formatPhone(phone)}</p>
             <p className="text-2xl font-semibold">{date ? formatLongDate(date) : ""} · {time}</p>
           </div>
           <dl className="grid gap-3 sm:grid-cols-2">
