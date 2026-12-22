@@ -41,7 +41,9 @@ public final class OrderSpecifications {
                 String like = "%" + queryText.trim().toLowerCase() + "%";
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("orderNumber")), like),
-                        cb.like(cb.lower(root.get("customerName")), like)
+                        cb.like(cb.lower(root.get("customerName")), like),
+                        cb.like(cb.lower(root.get("notes")), like),
+                        cb.like(cb.lower(root.get("customerPhone")), like)
                 ));
             }
             if (Boolean.TRUE.equals(overdue)) {

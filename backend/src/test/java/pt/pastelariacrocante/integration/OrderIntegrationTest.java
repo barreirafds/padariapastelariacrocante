@@ -84,6 +84,26 @@ class OrderIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void searchFindsOrdersByPaperNumberInNotes() throws Exception {
+        MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
+        long sonhos = productId("Sonhos");
+        String future = TimeUtils.now().plusDays(3).withNano(0).toString();
+        mockMvc.perform(post("/api/orders")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"customerName":"Aurora","pickupAt":"%s","notes":"Nota papel N.º 3073.","items":[{"productId":%d,"quantity":1}]}
+                                """.formatted(future, sonhos)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get("/api/orders").session(admin).param("q", "3073"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].customerName").value("Aurora"))
+                .andExpect(jsonPath("$.content[0].notes").value("Nota papel N.º 3073."));
+    }
+
+    @Test
     void sonhosQuantityFourHasNoDepositAndQuantityFiveRequiresWeight() throws Exception {
         MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
         long sonhos = productId("Sonhos");

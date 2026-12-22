@@ -201,7 +201,9 @@ export function CustomerProfilePage() {
             {profile.orders.map((order) => (
               <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div>
-                  <Link className="font-semibold text-bordeaux" to={`/encomendas/${order.id}`}>{order.orderNumber || `#${order.id}`}</Link>
+                  <Link className="font-semibold text-bordeaux" to={`/encomendas/${order.id}`}>
+                    {order.paperNumber ? `${order.paperNumber} · ${order.orderNumber || `#${order.id}`}` : (order.orderNumber || `#${order.id}`)}
+                  </Link>
                   <p className="text-muted">{formatDateTime(order.pickupDateTime)} · {formatCurrency(order.total)}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">

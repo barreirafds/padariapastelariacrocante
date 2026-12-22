@@ -27,7 +27,7 @@ export function OrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [savingWeights, setSavingWeights] = useState(false);
   const [error, setError] = useState("");
-  usePageTitle(order?.orderNumber || "Encomenda");
+  usePageTitle(order?.paperNumber ? `Papel ${order.paperNumber}` : (order?.orderNumber || "Encomenda"));
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -93,8 +93,8 @@ export function OrderDetailPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={order.orderNumber || `Encomenda ${order.id}`}
-        description={`Registada em ${formatDateTime(order.createdAt)} por ${order.createdByName}`}
+        title={order.paperNumber ? `Nº papel ${order.paperNumber}` : (order.orderNumber || `Encomenda ${order.id}`)}
+        description={`${order.orderNumber || `Encomenda ${order.id}`} · Registada em ${formatDateTime(order.createdAt)} por ${order.createdByName}`}
         actions={
           <>
             <Button variant="secondary" onClick={() => actions.print(order)}>Imprimir</Button>

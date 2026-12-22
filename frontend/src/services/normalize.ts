@@ -1,3 +1,4 @@
+import { paperNumberFromNotes } from "@/utils/paperNumber";
 import type {
   AppSettings,
   AuditLog,
@@ -353,9 +354,11 @@ export function normalizeOrder(data: unknown, overdueMinutes = 30): Order {
     : bool(record.overdue ?? record.isOverdue);
   const createdBy = isRecord(record.createdBy) ? str(record.createdBy.name ?? record.createdBy.username) : str(record.createdByName ?? record.createdBy);
   const depositWarning = toCents(requiredDeposit) > 0 && toCents(amountPaid) < toCents(requiredDeposit) && status !== "CANCELLED";
+  const notes = str(record.notes);
   return {
     id: num(record.id),
     orderNumber: str(pick(record, ["orderNumber", "reference", "number"])),
+    paperNumber: str(record.paperNumber) || paperNumberFromNotes(notes),
     customerId: record.customerId == null && customer.id == null ? null : num(record.customerId ?? customer.id),
     customerName: str(pick(record, ["customerName", "customerNameSnapshot"]) || customer.name),
     customerPhone: str(pick(record, ["customerPhone", "customerPhoneSnapshot", "phone"]) || customer.phone),
@@ -373,7 +376,7 @@ export function normalizeOrder(data: unknown, overdueMinutes = 30): Order {
     outstanding,
     refundDue,
     depositWarning,
-    notes: str(record.notes),
+    notes,
     createdByName: createdBy || "-",
     createdAt: str(record.createdAt),
     updatedAt: str(record.updatedAt),

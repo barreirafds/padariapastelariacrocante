@@ -278,7 +278,9 @@ function OrderList({ title, orders, empty }: { title: string; orders: Order[]; e
           {orders.map((order) => (
             <li key={order.id} className="rounded-xl border border-line px-3 py-3">
               <div className="flex items-start justify-between gap-2">
-                <Link to={`/encomendas/${order.id}`} className="font-semibold text-bordeaux">{order.orderNumber || `#${order.id}`}</Link>
+                <Link to={`/encomendas/${order.id}`} className="font-semibold text-bordeaux">
+                  {order.paperNumber ? `${order.paperNumber} · ${order.orderNumber || `#${order.id}`}` : (order.orderNumber || `#${order.id}`)}
+                </Link>
                 <StatusBadge status={order.status} overdue={order.overdue} />
               </div>
               <p className="mt-1 text-sm">{order.customerName}</p>

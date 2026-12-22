@@ -145,6 +145,7 @@ export async function exportCustomerGdpr(id: number): Promise<Blob> {
       criadoEm: profile.createdAt,
     },
     encomendas: profile.orders.map((order) => ({
+      numeroPapel: order.paperNumber,
       numero: order.orderNumber,
       levantamento: order.pickupDateTime,
       estado: order.status,

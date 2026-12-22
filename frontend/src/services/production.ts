@@ -1,6 +1,9 @@
 import type { PricingType, ProductionDay, ProductionLine, ProductionPeriod } from "@/types";
 import { api } from "@/services/api";
 import { downloadText, toCsv } from "@/utils/csv";
+import { paperNumberFromNotes } from "@/utils/paperNumber";
+
+export { paperNumberFromNotes };
 
 interface ProductionQuery {
   date: string;
@@ -42,12 +45,6 @@ export async function exportProduction(params: ProductionQuery): Promise<Blob> {
     "Por preparar": item.remainingQuantity,
   })));
   return new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
-}
-
-/** Extrai o n.º da nota de papel gravado nas notas da encomenda. */
-export function paperNumberFromNotes(notes: string | null | undefined): string {
-  const match = /Nota papel N\.?[ºo°.]?\s*(\d+)/i.exec(notes ?? "");
-  return match?.[1] ?? "";
 }
 
 /** CSV detalhado: uma linha por encomenda que contém o produto. */

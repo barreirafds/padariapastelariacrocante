@@ -257,6 +257,7 @@ export interface OrderItem {
 export interface Order {
   id: number;
   orderNumber: string;
+  paperNumber: string;
   customerId: number | null;
   customerName: string;
   customerPhone: string;

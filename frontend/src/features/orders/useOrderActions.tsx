@@ -41,7 +41,7 @@ export function useOrderActions(onChanged: () => void) {
     const label = ORDER_STATUS_LABEL[status];
     const accepted = await confirm({
       title: "Alterar estado",
-      message: `Alterar a encomenda ${order.orderNumber || order.id} para «${label}»?`,
+      message: `Alterar a encomenda ${order.paperNumber || order.orderNumber || order.id} para «${label}»?`,
       confirmLabel: label,
     });
     if (!accepted) return;
@@ -226,7 +226,7 @@ function CancelModal({ order, busy, onClose, onSubmit }: { order: Order; busy: b
           onSubmit(reason.trim());
         }}
       >
-        <p className="text-sm text-muted">A encomenda {order.orderNumber || order.id} deixa de entrar na produção e no valor ativo.</p>
+        <p className="text-sm text-muted">A encomenda {order.paperNumber || order.orderNumber || order.id} deixa de entrar na produção e no valor ativo.</p>
         {paid && (
           <p className="rounded-xl bg-gold-50 px-3 py-2 text-sm text-ink">
             Aviso: já foram recebidos {formatCurrency(order.amountPaid)}. Pode cancelar na mesma; se for preciso, registe o reembolso depois.

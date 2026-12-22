@@ -138,7 +138,7 @@ export function OrdersPage() {
             <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
             <input
               className="min-h-11 w-full min-w-0 border-0 bg-transparent text-ink outline-none placeholder:text-muted"
-              placeholder="Nome, telefone ou número da encomenda"
+              placeholder="Nome, telefone, nº papel ou nº da encomenda"
               value={q}
               onChange={(event) => setParam("q", event.target.value)}
               aria-label="Pesquisar encomendas"
@@ -188,7 +188,8 @@ export function OrdersPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Número</th>
+                  <th>Nº papel</th>
+                  <th>Nº encomenda</th>
                   <th>Cliente</th>
                   <th>Telefone</th>
                   <th><button type="button" className="sort" onClick={() => setParam("ordem", sort === "pickupDateTime,asc" ? "pickupDateTime,desc" : "pickupDateTime,asc")}>Data de Recolha</button></th>
@@ -204,7 +205,8 @@ export function OrdersPage() {
               <tbody>
                 {visible.map((order) => (
                   <tr key={order.id}>
-                    <td className="font-semibold"><Link className="text-bordeaux" to={`/encomendas/${order.id}`}>{order.orderNumber || `#${order.id}`}</Link></td>
+                    <td className="font-semibold"><Link className="text-bordeaux" to={`/encomendas/${order.id}`}>{order.paperNumber || "—"}</Link></td>
+                    <td><Link className="text-muted" to={`/encomendas/${order.id}`}>{order.orderNumber || `#${order.id}`}</Link></td>
                     <td>{order.customerName}</td>
                     <td>{formatPhone(order.customerPhone)}</td>
                     <td>{formatDate(order.pickupDateTime)}</td>
@@ -225,7 +227,10 @@ export function OrdersPage() {
               <article key={order.id} className="panel p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <Link to={`/encomendas/${order.id}`} className="text-lg font-semibold text-bordeaux">{order.orderNumber || `#${order.id}`}</Link>
+                    <Link to={`/encomendas/${order.id}`} className="text-lg font-semibold text-bordeaux">
+                      {order.paperNumber ? `Nº papel ${order.paperNumber}` : (order.orderNumber || `#${order.id}`)}
+                    </Link>
+                    {order.paperNumber && <p className="text-sm text-muted">{order.orderNumber || `#${order.id}`}</p>}
                     <p className="font-medium">{order.customerName}</p>
                     <p className="text-sm text-muted">{formatPhone(order.customerPhone)}</p>
                   </div>

@@ -44,6 +44,7 @@ export function ReceiptDocument({
       )}
       <hr className="receipt-rule" />
       <p className="text-center font-bold">{copyTitle(copy)}</p>
+      {order.paperNumber && <p>Nº papel: {order.paperNumber}</p>}
       <p>Encomenda: {order.orderNumber || `#${order.id}`}</p>
       {!production && <p>Registo: {formatDateTime(order.createdAt)}</p>}
       {!production && (
