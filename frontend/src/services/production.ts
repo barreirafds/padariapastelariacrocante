@@ -46,7 +46,7 @@ export async function exportProduction(params: ProductionQuery): Promise<Blob> {
 
 /** Extrai o n.º da nota de papel gravado nas notas da encomenda. */
 export function paperNumberFromNotes(notes: string | null | undefined): string {
-  const match = String(notes ?? "").match(/Nota papel N\.?[ºo°.]?\s*(\d+)/i);
+  const match = /Nota papel N\.?[ºo°.]?\s*(\d+)/i.exec(notes ?? "");
   return match?.[1] ?? "";
 }
 
@@ -93,7 +93,7 @@ function mapProduction(data: unknown, fallbackDate: string, category?: string): 
             orderItemId: line.id == null ? null : Number(line.id),
             orderId: order.id == null ? null : Number(order.id),
             orderNumber: String(order.orderNumber ?? ""),
-            paperNumber: paperNumberFromNotes(String(order.notes ?? "")),
+            paperNumber: paperNumberFromNotes(typeof order.notes === "string" ? order.notes : ""),
             customerName: String(order.customerName ?? ""),
             pickupTime: pickup.length >= 16 ? pickup.slice(11, 16) : "",
             quantity,
