@@ -1,6 +1,8 @@
+import axios from "axios";
 import type { User } from "@/types";
 import { api, ensureCsrfCookie } from "@/services/api";
 import { normalizeUser } from "@/services/normalize";
+import { isNetworkError } from "@/utils/errors";
 
 export async function login(username: string, password: string): Promise<User> {
   await ensureCsrfCookie();
@@ -20,7 +22,11 @@ export async function currentUser(): Promise<User | null> {
   try {
     const { data } = await api.get("/auth/me");
     return normalizeUser(data);
-  } catch {
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) return null;
+    if (isNetworkError(error) || (axios.isAxiosError(error) && (error.response?.status ?? 0) >= 502)) {
+      throw error;
+    }
     return null;
   }
 }

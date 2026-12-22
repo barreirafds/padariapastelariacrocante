@@ -8,14 +8,14 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { getErrorMessage } from "@/utils/errors";
 
 export function LoginPage() {
-  const { user, loading, login } = useAuth();
+  const { user, loading, login, bootMessage, bootFailed, retryBoot } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   usePageTitle("Iniciar sessão");
 
-  if (loading) return <FullScreenLoader />;
+  if (loading) return <FullScreenLoader message={bootMessage} />;
   if (user) return <Navigate to="/" replace />;
 
   async function onSubmit(event: FormEvent) {
@@ -51,6 +51,14 @@ export function LoginPage() {
         <form className="panel w-full max-w-md p-6 sm:p-8" onSubmit={onSubmit}>
           <h1 className="text-2xl font-semibold text-ink">Iniciar sessão</h1>
           <p className="mt-1 text-sm text-muted">Acesso reservado à equipa da pastelaria.</p>
+          {bootFailed && (
+            <div className="mt-4 rounded-xl bg-status-red-50 px-3 py-3 text-sm text-status-red" role="alert">
+              <p>Não foi possível ligar ao servidor. Depois de algum tempo sem uso, o servidor pode demorar a iniciar.</p>
+              <button type="button" className="mt-2 font-semibold underline" onClick={() => void retryBoot()}>
+                Tentar novamente
+              </button>
+            </div>
+          )}
           <div className="mt-6 space-y-4">
             <Field label="Utilizador" htmlFor="username">
               <TextInput id="username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} />

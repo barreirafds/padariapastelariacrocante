@@ -27,12 +27,12 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
   );
 }
 
-export function FullScreenLoader() {
+export function FullScreenLoader({ message = "A carregar..." }: { message?: string }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream">
-      <div className="text-center">
+    <div className="flex min-h-screen items-center justify-center bg-cream px-6">
+      <div className="max-w-sm text-center">
         <img src="/logo-mark.png" alt="" className="mx-auto h-20 w-20 rounded-full" />
-        <p className="mt-4 text-sm font-semibold text-muted">A carregar...</p>
+        <p className="mt-4 text-sm font-semibold text-muted">{message}</p>
       </div>
     </div>
   );

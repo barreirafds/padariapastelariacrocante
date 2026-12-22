@@ -39,6 +39,7 @@ function messageFromBody(data: unknown): string | null {
 
 export function getErrorMessage(error: unknown, fallback = "Não foi possível concluir a operação."): string {
   if (axios.isAxiosError(error)) {
+    if (error.code === "ECONNABORTED") return "O servidor demorou a responder. Tente novamente.";
     if (!error.response) return "Sem ligação ao servidor. Verifique a ligação e tente novamente.";
     const parsed = messageFromBody(error.response.data);
     if (parsed) return parsed;

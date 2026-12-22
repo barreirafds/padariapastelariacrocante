@@ -28,6 +28,7 @@ export const api = axios.create({
   withXSRFToken: true,
   xsrfCookieName: "XSRF-TOKEN",
   xsrfHeaderName: "X-XSRF-TOKEN",
+  timeout: 20000,
   headers: {
     Accept: "application/json",
   },
