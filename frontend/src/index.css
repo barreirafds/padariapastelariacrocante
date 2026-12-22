@@ -199,20 +199,15 @@ textarea.field-input {
     background: #fff !important;
   }
 
-  /* Hide UI (including modals outside .app-shell); only the print target is visible. */
-  body.printing-receipt * {
-    visibility: hidden !important;
-  }
-
-  body.printing-receipt .print-root,
-  body.printing-receipt .print-root * {
-    visibility: visible !important;
+  /* Keep the order page out of the print layout so it cannot add a blank sheet. */
+  body.printing-receipt #root,
+  body.printing-receipt > *:not(.print-root) {
+    display: none !important;
   }
 
   body.printing-receipt .print-root {
     display: block !important;
-    position: absolute !important;
-    inset: 0 auto auto 0 !important;
+    position: static !important;
     width: 100% !important;
     background: #fff !important;
   }

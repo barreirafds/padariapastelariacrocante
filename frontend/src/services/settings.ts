@@ -3,6 +3,7 @@ import { api } from "@/services/api";
 import { normalizeAudit, normalizePage, normalizeSettings } from "@/services/normalize";
 
 const PRINT_KEY = "crocante-print-settings";
+const PRINT_PREFS_VERSION = 2;
 
 const PRINT_FIELDS = [
   "receiptFooter",
@@ -23,15 +24,25 @@ const PRINT_FIELDS = [
 
 function readPrintPrefs(): Partial<AppSettings> {
   try {
-    const parsed = JSON.parse(localStorage.getItem(PRINT_KEY) || "{}") as Partial<AppSettings>;
-    return parsed && typeof parsed === "object" ? parsed : {};
+    const parsed = JSON.parse(localStorage.getItem(PRINT_KEY) || "{}") as Partial<AppSettings> & { prefsVersion?: number };
+    if (!parsed || typeof parsed !== "object") return {};
+    // Older saves kept the internal copy on by default and printed a second sheet.
+    if (parsed.prefsVersion !== PRINT_PREFS_VERSION) {
+      const rest = { ...parsed };
+      delete rest.enableInternalCopy;
+      delete rest.prefsVersion;
+      return rest;
+    }
+    const rest = { ...parsed };
+    delete rest.prefsVersion;
+    return rest;
   } catch {
     return {};
   }
 }
 
 function writePrintPrefs(settings: AppSettings) {
-  const prefs: Partial<AppSettings> = {};
+  const prefs: Partial<AppSettings> & { prefsVersion: number } = { prefsVersion: PRINT_PREFS_VERSION };
   for (const field of PRINT_FIELDS) prefs[field] = settings[field] as never;
   localStorage.setItem(PRINT_KEY, JSON.stringify(prefs));
 }
