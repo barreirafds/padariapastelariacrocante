@@ -67,6 +67,7 @@ api.interceptors.response.use(
   },
   (error: AxiosError) => {
     if (!error.response) emit("offline");
+    else emit("online");
     const url = error.config?.url ?? "";
     if (error.response?.status === 401 && !url.includes("/auth/login") && !url.includes("/auth/me") && !url.includes("/auth/csrf")) {
       emit("unauthorized");
