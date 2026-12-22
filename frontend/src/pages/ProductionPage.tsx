@@ -183,7 +183,7 @@ export function ProductionPage() {
             {categories.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
           </SelectInput>
         </Field>
-        <Field label="Produto" hint="Ex.: Pão de Jamón — lista nº + cliente + quantidade">
+        <Field label="Produto" hint="Ex.: Pão de Jamón — lista nº papel + cliente + quantidade">
           <SelectInput
             value={productId === "" ? "" : String(productId)}
             onChange={(event) => setProductId(event.target.value ? Number(event.target.value) : "")}
@@ -235,6 +235,7 @@ export function ProductionPage() {
               <table className="min-w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-muted">
+                    <th className="py-2 pr-3 font-semibold">Nº papel</th>
                     <th className="py-2 pr-3 font-semibold">Nº encomenda</th>
                     <th className="py-2 pr-3 font-semibold">Cliente</th>
                     <th className="py-2 pr-3 font-semibold">Quantidade</th>
@@ -247,7 +248,8 @@ export function ProductionPage() {
                 <tbody>
                   {selectedProduct.lines.map((line, index) => (
                     <tr key={`${line.orderItemId ?? index}`} className="border-b border-line/70">
-                      <td className="py-3 pr-3 font-semibold text-bordeaux">{line.orderNumber || "-"}</td>
+                      <td className="py-3 pr-3 font-semibold text-bordeaux">{line.paperNumber || "—"}</td>
+                      <td className="py-3 pr-3 text-muted">{line.orderNumber || "-"}</td>
                       <td className="py-3 pr-3 font-medium">{line.customerName || "—"}</td>
                       <td className="py-3 pr-3 font-semibold">{line.quantity}</td>
                       <td className="py-3 pr-3">{line.estimatedWeight ? `${formatAmount(line.estimatedWeight)} kg` : "—"}</td>
@@ -314,6 +316,7 @@ export function ProductionPage() {
                     <table className="min-w-full text-left text-sm">
                       <thead>
                         <tr className="border-b border-line text-muted">
+                          <th className="py-2 pr-3 font-semibold">Nº papel</th>
                           <th className="py-2 pr-3 font-semibold">Nº</th>
                           <th className="py-2 pr-3 font-semibold">Cliente</th>
                           <th className="py-2 pr-3 font-semibold">Qtd</th>
@@ -324,7 +327,8 @@ export function ProductionPage() {
                       <tbody>
                         {item.lines.map((line, index) => (
                           <tr key={`${line.orderItemId ?? index}`} className="border-b border-line/70">
-                            <td className="py-2 pr-3 font-semibold text-bordeaux">{line.orderNumber}</td>
+                            <td className="py-2 pr-3 font-semibold text-bordeaux">{line.paperNumber || "—"}</td>
+                            <td className="py-2 pr-3 text-muted">{line.orderNumber}</td>
                             <td className="py-2 pr-3">{line.customerName || "—"}</td>
                             <td className="py-2 pr-3 font-semibold">
                               {line.quantity}
@@ -359,6 +363,7 @@ export function ProductionPage() {
           <table>
             <thead>
               <tr>
+                <th>Nº papel</th>
                 <th>Nº encomenda</th>
                 <th>Cliente</th>
                 <th>Quantidade</th>
@@ -370,6 +375,7 @@ export function ProductionPage() {
             <tbody>
               {selectedProduct.lines.map((line, index) => (
                 <tr key={`${line.orderItemId ?? index}`}>
+                  <td>{line.paperNumber || "-"}</td>
                   <td>{line.orderNumber}</td>
                   <td>{line.customerName}</td>
                   <td>{line.quantity}</td>

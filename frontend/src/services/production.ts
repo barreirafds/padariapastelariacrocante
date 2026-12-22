@@ -44,13 +44,20 @@ export async function exportProduction(params: ProductionQuery): Promise<Blob> {
   return new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
 }
 
+/** Extrai o n.º da nota de papel gravado nas notas da encomenda. */
+export function paperNumberFromNotes(notes: string | null | undefined): string {
+  const match = String(notes ?? "").match(/Nota papel N\.?[ºo°.]?\s*(\d+)/i);
+  return match?.[1] ?? "";
+}
+
 /** CSV detalhado: uma linha por encomenda que contém o produto. */
 export function exportProductionProductDetail(
   productName: string,
-  lines: { orderNumber: string; customerName: string; quantity: number; estimatedWeight: string | null; pickupTime: string; notes: string }[],
+  lines: { orderNumber: string; paperNumber?: string; customerName: string; quantity: number; estimatedWeight: string | null; pickupTime: string; notes: string }[],
   date: string,
 ): void {
   const rows = lines.map((line) => ({
+    "Nº papel": line.paperNumber || "",
     "Nº encomenda": line.orderNumber,
     Cliente: line.customerName,
     Quantidade: line.quantity,
@@ -86,6 +93,7 @@ function mapProduction(data: unknown, fallbackDate: string, category?: string): 
             orderItemId: line.id == null ? null : Number(line.id),
             orderId: order.id == null ? null : Number(order.id),
             orderNumber: String(order.orderNumber ?? ""),
+            paperNumber: paperNumberFromNotes(String(order.notes ?? "")),
             customerName: String(order.customerName ?? ""),
             pickupTime: pickup.length >= 16 ? pickup.slice(11, 16) : "",
             quantity,
