@@ -1043,10 +1043,10 @@
       "notes": "Nota papel N.º 3061.",
       "items": [
         {
-          "product": "Pão de Forma",
+          "product": "Pão de Jamón",
           "quantity": "1",
-          "weightKg": null,
-          "notes": "Preço unitário provisório"
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
         }
       ]
     },
@@ -1126,8 +1126,8 @@
       "orderNumber": "ENC-2026-000047",
       "customerName": "Joana",
       "customerPhone": "966207044",
-      "pickupAt": "2026-12-24T12:00:00",
-      "notes": "Nota papel N.º 3040. Extra na nota: 1 mil-folhas grande — produto não no catálogo.",
+      "pickupAt": "2026-12-24T18:00:00",
+      "notes": "Nota papel N.º 3040. Extra na nota: 1 mil-folhas grande — produto não no catálogo. Hora na nota 18:00.",
       "items": [
         {
           "product": "Bolo Rei Tradicional",
@@ -1617,6 +1617,171 @@
           "quantity": "8",
           "weightKg": null,
           "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000067",
+      "customerName": "Carla Vieira",
+      "customerPhone": "931301335",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3074.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000068",
+      "customerName": "Din Gomes",
+      "customerPhone": "930678624",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3124.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000069",
+      "customerName": "Juan",
+      "customerPhone": "962322718",
+      "pickupAt": "2026-12-24T15:00:00",
+      "notes": "Nota papel N.º 3112. Telefone 96132 riscado na nota; usado 962322718.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000070",
+      "customerName": "Zulai",
+      "customerPhone": "915353512",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3099.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000071",
+      "customerName": "Isaura Abreu",
+      "customerPhone": "910467151",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3106. Ano omitido na nota; usado 2026.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000072",
+      "customerName": "Carla",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3125. Sem telefone na nota.",
+      "items": [
+        {
+          "product": "Tronco de Natal de Chocolate",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        },
+        {
+          "product": "Tronco de Natal de Doce de Ovos",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000073",
+      "customerName": "Rosana",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3126. Sem telefone na nota.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Peso estimado 1 kg/un"
+        },
+        {
+          "product": "Pão de Ló Simples",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        },
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        },
+        {
+          "product": "Fogaça",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Fatiadas; peso estimado (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000074",
+      "customerName": "João Oliveira",
+      "customerPhone": "916178695",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3104.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000075",
+      "customerName": "Rosa Perez",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3129. Sem telefone na nota. «stotalado» registado como Bolo Estartalado.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "7",
+          "weightKg": "7.000",
+          "notes": "Peso estimado 1 kg/un (a confirmar)"
+        },
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "11",
+          "weightKg": "11.000",
+          "notes": "Peso estimado 1 kg/un (a confirmar)"
         }
       ]
     }

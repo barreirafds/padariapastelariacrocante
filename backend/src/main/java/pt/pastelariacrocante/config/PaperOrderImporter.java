@@ -21,6 +21,7 @@ import pt.pastelariacrocante.repository.OrderRepository;
 import pt.pastelariacrocante.repository.ProductRepository;
 import pt.pastelariacrocante.repository.UserRepository;
 import pt.pastelariacrocante.security.UserPrincipal;
+import pt.pastelariacrocante.service.OrderNumberService;
 import pt.pastelariacrocante.service.OrderService;
 
 import java.io.InputStream;
@@ -46,17 +47,20 @@ public class PaperOrderImporter implements ApplicationRunner {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final OrderService orderService;
+    private final OrderNumberService orderNumberService;
 
     public PaperOrderImporter(ObjectMapper objectMapper,
                               OrderRepository orderRepository,
                               ProductRepository productRepository,
                               UserRepository userRepository,
-                              OrderService orderService) {
+                              OrderService orderService,
+                              OrderNumberService orderNumberService) {
         this.objectMapper = objectMapper;
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.orderService = orderService;
+        this.orderNumberService = orderNumberService;
     }
 
     @Override
@@ -123,10 +127,12 @@ public class PaperOrderImporter implements ApplicationRunner {
                     items);
             var saved = orderService.create(request, principal, "paper-import");
             orderRepository.findById(saved.id()).ifPresent(entity -> {
-                if (!orderRepository.existsByOrderNumber(order.orderNumber())) {
+                if (!order.orderNumber().equals(entity.getOrderNumber())
+                        && !orderRepository.existsByOrderNumber(order.orderNumber())) {
                     entity.setOrderNumber(order.orderNumber());
                     orderRepository.save(entity);
                 }
+                bumpSequence(entity.getOrderNumber());
             });
 
             created++;
@@ -135,6 +141,9 @@ public class PaperOrderImporter implements ApplicationRunner {
         correctCrossedFilhoses(principal);
         correctSugarFreeNotes(principal);
         restoreMissingFogacas(principal);
+        correctHelderJamon(principal);
+        restoreMissingPaoForma(principal);
+        correctJoanaPickup(principal);
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
@@ -264,6 +273,95 @@ public class PaperOrderImporter implements ApplicationRunner {
         });
     }
 
+    private void correctHelderJamon(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3061").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            boolean hasJamón = order.getItems().stream()
+                    .anyMatch(item -> "Pão de Jamón".equals(item.getProductName()));
+            boolean hasForma = order.getItems().stream()
+                    .anyMatch(item -> "Pão de Forma".equals(item.getProductName()));
+            if (hasJamón && !hasForma) {
+                return;
+            }
+            var jamon = productRepository.findByName("Pão de Jamón")
+                    .orElseThrow(() -> new IllegalStateException("Produto em falta para importação: Pão de Jamón"));
+            List<OrderItemRequest> items = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                if ("Pão de Forma".equals(item.getProductName())) {
+                    continue;
+                }
+                items.add(itemRequest(item));
+            }
+            if (!hasJamón) {
+                items.add(new OrderItemRequest(jamon.getId(), new BigDecimal("1"), new BigDecimal("1.000"), null,
+                        "Peso estimado 1 kg"));
+            }
+            if (items.isEmpty()) {
+                return;
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    "Nota papel N.º 3061.",
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Corrected paper order 3061 from Pão de Forma to Pão de Jamón");
+        });
+    }
+
+    private void restoreMissingPaoForma(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3086").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            boolean hasForma = order.getItems().stream()
+                    .anyMatch(item -> "Pão de Forma".equals(item.getProductName()));
+            if (hasForma) {
+                return;
+            }
+            var forma = productRepository.findByName("Pão de Forma")
+                    .orElseThrow(() -> new IllegalStateException("Produto em falta para importação: Pão de Forma"));
+            List<OrderItemRequest> items = new ArrayList<>();
+            items.add(new OrderItemRequest(forma.getId(), new BigDecimal("1"), null, null, null));
+            for (OrderItem item : order.getItems()) {
+                items.add(itemRequest(item));
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    "Nota papel N.º 3086.",
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Added Pão de Forma to paper order 3086");
+        });
+    }
+
+    private void correctJoanaPickup(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3040").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            var expected = java.time.LocalDateTime.parse("2026-12-24T18:00:00");
+            String notes = "Nota papel N.º 3040. Extra na nota: 1 mil-folhas grande — produto não no catálogo. Hora na nota 18:00.";
+            if (expected.equals(order.getPickupAt()) && notes.equals(order.getNotes())) {
+                return;
+            }
+            List<OrderItemRequest> items = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                items.add(itemRequest(item));
+            }
+            if (items.isEmpty()) {
+                return;
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    expected,
+                    notes,
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Corrected pickup time on paper order 3040 to 18:00");
+        });
+    }
+
     private static OrderItemRequest itemRequest(OrderItem item) {
         return new OrderItemRequest(
                 item.getProduct().getId(),
@@ -275,6 +373,19 @@ public class PaperOrderImporter implements ApplicationRunner {
 
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private void bumpSequence(String orderNumber) {
+        if (orderNumber == null) {
+            return;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("(\\d{4})-(\\d+)$")
+                .matcher(orderNumber);
+        if (!matcher.find()) {
+            return;
+        }
+        orderNumberService.ensureAtLeast(Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)));
     }
 
     private static String paperNumber(String notes) {
