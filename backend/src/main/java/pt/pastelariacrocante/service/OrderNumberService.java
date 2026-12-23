@@ -8,6 +8,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import pt.pastelariacrocante.entity.BusinessSettings;
 import pt.pastelariacrocante.entity.OrderSequence;
 import pt.pastelariacrocante.exception.BusinessException;
+import pt.pastelariacrocante.repository.OrderRepository;
 import pt.pastelariacrocante.repository.OrderSequenceRepository;
 
 import java.util.Locale;
@@ -17,18 +18,44 @@ import java.util.concurrent.ConcurrentHashMap;
 public class OrderNumberService {
 
     private final OrderSequenceRepository repository;
+    private final OrderRepository orderRepository;
     private final SettingsService settingsService;
     private final TransactionTemplate requiresNew;
     /** Serialises allocation per year inside one JVM (H2 tests / single-instance deploys). */
     private final ConcurrentHashMap<Integer, Object> yearLocks = new ConcurrentHashMap<>();
 
     public OrderNumberService(OrderSequenceRepository repository,
+                              OrderRepository orderRepository,
                               SettingsService settingsService,
                               PlatformTransactionManager transactionManager) {
         this.repository = repository;
+        this.orderRepository = orderRepository;
         this.settingsService = settingsService;
         this.requiresNew = new TransactionTemplate(transactionManager);
         this.requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    public void ensureAtLeast(int year, int number) {
+        if (number <= 0) {
+            return;
+        }
+        Object lock = yearLocks.computeIfAbsent(year, ignored -> new Object());
+        synchronized (lock) {
+            requiresNew.executeWithoutResult(status -> {
+                OrderSequence sequence = repository.lockByYear(year).orElse(null);
+                if (sequence == null) {
+                    OrderSequence created = new OrderSequence();
+                    created.setYear(year);
+                    created.setLastNumber(number);
+                    repository.saveAndFlush(created);
+                    return;
+                }
+                if (sequence.getLastNumber() < number) {
+                    sequence.setLastNumber(number);
+                    repository.saveAndFlush(sequence);
+                }
+            });
+        }
     }
 
     public String nextOrderNumber(int year) {
@@ -73,11 +100,21 @@ public class OrderNumberService {
             sequence = repository.lockByYear(year)
                     .orElseThrow(() -> new DataIntegrityViolationException("Sequência de encomendas em falta."));
         }
+        String resolved = prefix == null || prefix.isBlank() ? BusinessSettings.DEFAULT_ORDER_PREFIX : prefix;
         int next = sequence.getLastNumber() + 1;
+        String candidate = format(resolved, year, next);
+        // Imported slips may already occupy a later number than the sequence.
+        while (orderRepository.existsByOrderNumber(candidate)) {
+            next++;
+            candidate = format(resolved, year, next);
+        }
         sequence.setLastNumber(next);
         repository.saveAndFlush(sequence);
-        String resolved = prefix == null || prefix.isBlank() ? BusinessSettings.DEFAULT_ORDER_PREFIX : prefix;
-        return String.format(Locale.ROOT, "%s-%d-%06d", resolved, year, next);
+        return candidate;
+    }
+
+    private static String format(String prefix, int year, int number) {
+        return String.format(Locale.ROOT, "%s-%d-%06d", prefix, year, number);
     }
 
     private boolean isConflict(Throwable throwable) {
