@@ -1345,7 +1345,7 @@
       ]
     },
     {
-      "orderNumber": "ENC-2026-000054",
+      "orderNumber": "ENC-2026-000060",
       "customerName": "Alcinda",
       "customerPhone": "919281236",
       "pickupAt": "2026-12-24T10:30:00",
@@ -1378,7 +1378,7 @@
       ]
     },
     {
-      "orderNumber": "ENC-2026-000055",
+      "orderNumber": "ENC-2026-000061",
       "customerName": "Cristine Vieira",
       "customerPhone": "961706712",
       "pickupAt": "2026-12-24T10:00:00",
@@ -1429,7 +1429,7 @@
       ]
     },
     {
-      "orderNumber": "ENC-2026-000056",
+      "orderNumber": "ENC-2026-000062",
       "customerName": "Maria Luiza Oliveira",
       "customerPhone": "968394430",
       "pickupAt": "2026-12-24T12:00:00",
@@ -1531,6 +1531,90 @@
         {
           "product": "Azevias de Batata-Doce",
           "quantity": "3",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000063",
+      "customerName": "Ana Jorge",
+      "customerPhone": "919715642",
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3147.",
+      "items": [
+        {
+          "product": "Lampreia",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "pequena"
+        },
+        {
+          "product": "Broa Espécie",
+          "quantity": "1",
+          "weightKg": "0.250",
+          "notes": "0,250 gramas"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000064",
+      "customerName": "Jesus",
+      "customerPhone": "910588545",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3113.",
+      "items": [
+        {
+          "product": "Hallaca",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000065",
+      "customerName": "Rosa Perez",
+      "customerPhone": "912899118",
+      "pickupAt": "2026-12-23T09:00:00",
+      "notes": "Nota papel N.º 3128.",
+      "items": [
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Hallaca",
+          "quantity": "10",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000066",
+      "customerName": "Ruben Santos",
+      "customerPhone": "934008379",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3118.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "2",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Hallaca",
+          "quantity": "8",
           "weightKg": null,
           "notes": null
         }

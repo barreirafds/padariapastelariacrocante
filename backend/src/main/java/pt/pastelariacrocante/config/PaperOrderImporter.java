@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * Imports handwritten paper orders from {@code import/paper-orders.json}.
- * Idempotent: an existing paper slip number is skipped. An existing order number without a slip number receives the slip number.
+ * Idempotent: an existing paper slip number is skipped. If the preferred order number is already used by another slip, the new slip is still created with the next free number.
  */
 @Component
 @Profile("!test")
@@ -94,11 +94,9 @@ public class PaperOrderImporter implements ApplicationRunner {
                 continue;
             }
             if (orderRepository.existsByOrderNumber(order.orderNumber())) {
-                if (paperNumber != null) {
-                    attachPaperNumber(order.orderNumber(), order.notes());
-                }
-                skipped++;
-                continue;
+                // A manually created order may already use this number. Keep going so a new paper slip is not dropped.
+                log.info("Paper order {} will be created with the next free order number because {} is already used",
+                        paperNumber, order.orderNumber());
             }
             List<OrderItemRequest> items = new ArrayList<>();
             for (PaperItem item : order.items()) {
@@ -140,17 +138,6 @@ public class PaperOrderImporter implements ApplicationRunner {
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
-    }
-
-    private void attachPaperNumber(String orderNumber, String notes) {
-        orderRepository.findByOrderNumber(orderNumber).ifPresent((pt.pastelariacrocante.entity.Order existing) -> {
-            if (paperNumber(existing.getNotes()) != null) {
-                return;
-            }
-            existing.setNotes(notes);
-            orderRepository.save(existing);
-            log.info("Paper number added to existing order {}", orderNumber);
-        });
     }
 
     private void restoreMissingFatias(UserPrincipal principal) {
