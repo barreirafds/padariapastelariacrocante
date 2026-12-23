@@ -173,7 +173,7 @@
       "customerName": "Bruno Lopes",
       "customerPhone": "913431290",
       "pickupAt": "2026-12-24T09:00:00",
-      "notes": "Nota papel N.º 3013. Extra na nota: 2 Gêmeos (pão) — produto não no catálogo.",
+      "notes": "Nota papel N.º 3013.",
       "items": [
         {
           "product": "Bolo Rei Tradicional",
@@ -572,7 +572,7 @@
       "customerName": "Vanda",
       "customerPhone": null,
       "pickupAt": "2026-12-24T08:30:00",
-      "notes": "Nota papel N.º 3011. Extra na nota: 6 nozes cascas — produto não no catálogo. Sem telefone na nota.",
+      "notes": "Nota papel N.º 3011. Sem telefone na nota.",
       "items": [
         {
           "product": "Bolo Rei Tradicional",
@@ -627,6 +627,12 @@
           "quantity": "18",
           "weightKg": "1.500",
           "notes": "Peso estimado (a confirmar)"
+        },
+        {
+          "product": "Castanhas de Nozes",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Na nota: nozes cascas. Peso estimado 0,6 kg (a confirmar)"
         }
       ]
     },
@@ -722,13 +728,19 @@
       "customerName": "José Henrique",
       "customerPhone": "934022393",
       "pickupAt": "2026-12-24T10:00:00",
-      "notes": "Nota papel N.º 3071. Extra na nota: Ponche/Panche Creme — produto não no catálogo.",
+      "notes": "Nota papel N.º 3071.",
       "items": [
         {
           "product": "Pão de Jamón",
           "quantity": "1",
           "weightKg": "1.000",
           "notes": "Lido como pão de jamón/carne; confirmar"
+        },
+        {
+          "product": "Ponche Crema",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": "Na nota: Ponche Crem (separado)"
         }
       ]
     },
@@ -851,13 +863,19 @@
       "customerName": "Laura Marçal",
       "customerPhone": "961679388",
       "pickupAt": "2026-12-24T14:00:00",
-      "notes": "Nota papel N.º 3019. Extra na nota: 4 golfiados — produto não no catálogo.",
+      "notes": "Nota papel N.º 3019.",
       "items": [
         {
           "product": "Pão de Jamón",
           "quantity": "2",
           "weightKg": "2.000",
           "notes": "Peso estimado 1 kg/un"
+        },
+        {
+          "product": "Golfiados",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
         }
       ]
     },
@@ -935,7 +953,7 @@
       "customerName": "Célia Machado",
       "customerPhone": "919461695",
       "pickupAt": "2026-12-24T12:00:00",
-      "notes": "Nota papel N.º 3021. Extra na nota: 6 cachitos — produto não no catálogo.",
+      "notes": "Nota papel N.º 3021.",
       "items": [
         {
           "product": "Hallaca",
@@ -948,6 +966,12 @@
           "quantity": "2",
           "weightKg": "2.000",
           "notes": "Peso estimado 1 kg/un"
+        },
+        {
+          "product": "Cachitos",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
         }
       ]
     },
@@ -1076,11 +1100,17 @@
       "customerName": "Alexandra",
       "customerPhone": "911583438",
       "pickupAt": "2026-12-30T10:00:00",
-      "notes": "Nota papel N.º 3029. Extra na nota: 1 ponche crema — produto não no catálogo.",
+      "notes": "Nota papel N.º 3029.",
       "items": [
         {
           "product": "Hallaca",
           "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Ponche Crema",
+          "quantity": "1",
           "weightKg": null,
           "notes": null
         }
@@ -1127,7 +1157,7 @@
       "customerName": "Joana",
       "customerPhone": "966207044",
       "pickupAt": "2026-12-24T18:00:00",
-      "notes": "Nota papel N.º 3040. Extra na nota: 1 mil-folhas grande — produto não no catálogo. Hora na nota 18:00.",
+      "notes": "Nota papel N.º 3040. Hora na nota 18:00.",
       "items": [
         {
           "product": "Bolo Rei Tradicional",
@@ -1139,6 +1169,12 @@
           "product": "Tronco de Natal de Chocolate",
           "quantity": "1",
           "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Mil-folhas Grande",
+          "quantity": "1",
+          "weightKg": null,
           "notes": null
         }
       ]
@@ -1790,7 +1826,7 @@
       "customerName": "Hugo As",
       "customerPhone": "962256869",
       "pickupAt": "2026-12-24T10:00:00",
-      "notes": "Nota papel N.º 3116. Extra na nota: 1 Bolo Brigadeiro c/ Nozes — produto não no catálogo.",
+      "notes": "Nota papel N.º 3116.",
       "items": [
         {
           "product": "Tronco de Natal de Chocolate",
@@ -1803,6 +1839,12 @@
           "quantity": "15",
           "weightKg": "1.125",
           "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Bolo Brigadeiro com Nozes",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": null
         }
       ]
     },
@@ -2045,13 +2087,19 @@
       "customerName": "Carlos Viegas",
       "customerPhone": "967282953",
       "pickupAt": "2026-12-24T12:00:00",
-      "notes": "Nota papel N.º 3096. Extra na nota: 1 Torta Chocolate Pequena — produto não no catálogo.",
+      "notes": "Nota papel N.º 3096.",
       "items": [
         {
           "product": "Vianinha",
           "quantity": "20",
           "weightKg": null,
           "notes": "escrito «Vianas»"
+        },
+        {
+          "product": "Torta de Chocolate Pequena",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": null
         }
       ]
     },
@@ -2150,7 +2198,7 @@
       "customerName": "Miguel Quaresma",
       "customerPhone": "915305714",
       "pickupAt": "2026-12-24T14:00:00",
-      "notes": "Nota papel N.º 3107. Na nota «Tarte de Laranja» registada como Torta de Laranja. Extra na nota: 500g Trouxas de fios — produto não no catálogo. Queijadas de ovos riscadas (não importadas).",
+      "notes": "Nota papel N.º 3107. Na nota «Tarte de Laranja» registada como Torta de Laranja. Na nota: 500g Trouxas de fios, registado como Fios de Ovos. Queijadas de ovos riscadas (não importadas).",
       "items": [
         {
           "product": "Tarte de Amêndoa",
@@ -2175,6 +2223,12 @@
           "quantity": "1",
           "weightKg": "1.000",
           "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Fios de Ovos",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "Na nota: 500g Trouxas de fios. Registado como Fios de Ovos."
         }
       ]
     },
@@ -2321,7 +2375,7 @@
       "customerName": "Marisia Broças",
       "customerPhone": "964964112",
       "pickupAt": "2026-12-24T11:00:00",
-      "notes": "Nota papel N.º 3120. Nome na nota parcialmente riscado; lido como Marisia Broças. Extra na nota: 8 Chamuças — produto não no catálogo. Mini salgado «Frios» registado como Fiambre (confirmar).",
+      "notes": "Nota papel N.º 3120. Nome na nota parcialmente riscado; lido como Marisia Broças. Mini salgado «Frios» registado como Fiambre (confirmar).",
       "items": [
         {
           "product": "Sonhos",
@@ -2382,6 +2436,12 @@
           "quantity": "8",
           "weightKg": "0.400",
           "notes": "Peso estimado"
+        },
+        {
+          "product": "Miniaturas Salgadas de Chourição",
+          "quantity": "8",
+          "weightKg": "0.400",
+          "notes": "Na nota lido como Chamuças; é chouriço. Peso estimado"
         }
       ]
     },
@@ -2423,7 +2483,7 @@
       "customerName": "D. Guida",
       "customerPhone": "969721299",
       "pickupAt": "2026-12-24T13:00:00",
-      "notes": "Nota papel N.º 3121. Telefones na nota: 969721299 e 913976607. Extra na nota: 6 Cascas (Nozes) — produto não no catálogo.",
+      "notes": "Nota papel N.º 3121. Telefones na nota: 969721299 e 913976607.",
       "items": [
         {
           "product": "Azevias de Batata-Doce",
@@ -2448,6 +2508,12 @@
           "quantity": "10",
           "weightKg": null,
           "notes": "Na nota: Vianas"
+        },
+        {
+          "product": "Castanhas de Nozes",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Na nota: Cascas (Nozes). Peso estimado 0,6 kg (a confirmar)"
         }
       ]
     },
@@ -2567,13 +2633,19 @@
       "customerName": "António Farinha",
       "customerPhone": "926858652",
       "pickupAt": "2026-12-24T12:00:00",
-      "notes": "Nota papel N.º 3137. Ano omitido na nota; usado 2026. Extra na nota: 2 Pão de Sêmea — produto não no catálogo.",
+      "notes": "Nota papel N.º 3137. Ano omitido na nota; usado 2026.",
       "items": [
         {
           "product": "Hallaca",
           "quantity": "6",
           "weightKg": null,
           "notes": null
+        },
+        {
+          "product": "Pão da Avó",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Na nota: Pão de Sêmea. Peso estimado 0,4 kg/un (a confirmar)"
         }
       ]
     },

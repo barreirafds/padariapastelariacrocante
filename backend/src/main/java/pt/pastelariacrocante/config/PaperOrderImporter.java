@@ -144,6 +144,8 @@ public class PaperOrderImporter implements ApplicationRunner {
         correctHelderJamon(principal);
         restoreMissingPaoForma(principal);
         correctJoanaPickup(principal);
+        correctMisreadGemeosOn3013(principal);
+        applyPricedPaperExtras(principal);
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
@@ -339,7 +341,7 @@ public class PaperOrderImporter implements ApplicationRunner {
     private void correctJoanaPickup(UserPrincipal principal) {
         orderRepository.findFirstByNotesContaining("Nota papel N.º 3040").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
             var expected = java.time.LocalDateTime.parse("2026-12-24T18:00:00");
-            String notes = "Nota papel N.º 3040. Extra na nota: 1 mil-folhas grande — produto não no catálogo. Hora na nota 18:00.";
+            String notes = "Nota papel N.º 3040. Hora na nota 18:00.";
             if (expected.equals(order.getPickupAt()) && notes.equals(order.getNotes())) {
                 return;
             }
@@ -360,6 +362,109 @@ public class PaperOrderImporter implements ApplicationRunner {
                     order.getVersion().longValue()), principal, "paper-import");
             log.info("Corrected pickup time on paper order 3040 to 18:00");
         });
+    }
+
+    private void correctMisreadGemeosOn3013(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3013").ifPresent(order -> {
+            String notes = order.getNotes() == null ? "" : order.getNotes();
+            if (!notes.contains("Gêmeos") && !notes.contains("Gemeos")) {
+                return;
+            }
+            List<OrderItemRequest> items = currentItems(order);
+            if (items.isEmpty()) {
+                return;
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    "Nota papel N.º 3013.",
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Corrected paper order 3013: last line is Fogaça, not Gêmeos");
+        });
+    }
+
+    private void applyPricedPaperExtras(UserPrincipal principal) {
+        addMissingLine(principal, "3011", "Castanhas de Nozes", "6", "0.600",
+                "Na nota: nozes cascas. Peso estimado 0,6 kg (a confirmar)",
+                "Nota papel N.º 3011. Sem telefone na nota.");
+        addMissingLine(principal, "3019", "Golfiados", "4", null, null,
+                "Nota papel N.º 3019.");
+        addMissingLine(principal, "3021", "Cachitos", "6", null, null,
+                "Nota papel N.º 3021.");
+        addMissingLine(principal, "3029", "Ponche Crema", "1", null, null,
+                "Nota papel N.º 3029.");
+        addMissingLine(principal, "3040", "Mil-folhas Grande", "1", null, null,
+                "Nota papel N.º 3040. Hora na nota 18:00.");
+        addMissingLine(principal, "3071", "Ponche Crema", "1", null,
+                "Na nota: Ponche Crem (separado)",
+                "Nota papel N.º 3071.");
+        addMissingLine(principal, "3096", "Torta de Chocolate Pequena", "1", null, null,
+                "Nota papel N.º 3096.");
+        addMissingLine(principal, "3107", "Fios de Ovos", "1", "0.500",
+                "Na nota: 500g Trouxas de fios. Registado como Fios de Ovos.",
+                "Nota papel N.º 3107. Na nota «Tarte de Laranja» registada como Torta de Laranja. Na nota: 500g Trouxas de fios, registado como Fios de Ovos. Queijadas de ovos riscadas (não importadas).");
+        addMissingLine(principal, "3116", "Bolo Brigadeiro com Nozes", "1", null, null,
+                "Nota papel N.º 3116.");
+        addMissingLine(principal, "3120", "Miniaturas Salgadas de Chourição", "8", "0.400",
+                "Na nota lido como Chamuças; é chouriço. Peso estimado",
+                "Nota papel N.º 3120. Nome na nota parcialmente riscado; lido como Marisia Broças. Mini salgado «Frios» registado como Fiambre (confirmar).");
+        addMissingLine(principal, "3121", "Castanhas de Nozes", "6", "0.600",
+                "Na nota: Cascas (Nozes). Peso estimado 0,6 kg (a confirmar)",
+                "Nota papel N.º 3121. Telefones na nota: 969721299 e 913976607.");
+        addMissingLine(principal, "3137", "Pão da Avó", "2", "0.800",
+                "Na nota: Pão de Sêmea. Peso estimado 0,4 kg/un (a confirmar)",
+                "Nota papel N.º 3137. Ano omitido na nota; usado 2026.");
+    }
+
+    private void addMissingLine(UserPrincipal principal,
+                                String paperNumber,
+                                String productName,
+                                String quantity,
+                                String weightKg,
+                                String itemNotes,
+                                String orderNotes) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º " + paperNumber).ifPresent(order -> {
+            boolean hasProduct = order.getItems().stream()
+                    .anyMatch(item -> productName.equals(item.getProductName()));
+            String notes = order.getNotes() == null ? "" : order.getNotes();
+            if (hasProduct && orderNotes.equals(notes)) {
+                return;
+            }
+            var product = productRepository.findByName(productName)
+                    .orElseThrow(() -> new IllegalStateException("Produto em falta para importação: " + productName));
+            List<OrderItemRequest> items = currentItems(order);
+            if (!hasProduct) {
+                items.add(new OrderItemRequest(
+                        product.getId(),
+                        quantity == null ? null : new BigDecimal(quantity),
+                        weightKg == null ? null : new BigDecimal(weightKg),
+                        null,
+                        itemNotes));
+            }
+            if (items.isEmpty()) {
+                return;
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    orderNotes,
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Added {} to paper order {}", productName, paperNumber);
+        });
+    }
+
+    private static List<OrderItemRequest> currentItems(pt.pastelariacrocante.entity.Order order) {
+        List<OrderItemRequest> items = new ArrayList<>();
+        for (OrderItem item : order.getItems()) {
+            items.add(itemRequest(item));
+        }
+        return items;
     }
 
     private static OrderItemRequest itemRequest(OrderItem item) {
