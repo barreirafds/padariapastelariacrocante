@@ -134,6 +134,8 @@ public class PaperOrderImporter implements ApplicationRunner {
             created++;
         }
         restoreMissingFatias(principal);
+        correctCrossedFilhoses(principal);
+        correctSugarFreeNotes(principal);
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
@@ -179,6 +181,85 @@ public class PaperOrderImporter implements ApplicationRunner {
                     order.getVersion().longValue()), principal, "paper-import");
             log.info("Added 12 Fatias Douradas to paper order 3073");
         });
+    }
+
+    private void correctCrossedFilhoses(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3088").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            boolean hasFilhoses = order.getItems().stream()
+                    .anyMatch(item -> "Filhoses".equals(item.getProductName()));
+            String notes = order.getNotes() == null ? "" : order.getNotes();
+            if (!hasFilhoses && notes.contains("Filhoses riscados")) {
+                return;
+            }
+            List<OrderItemRequest> items = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                if ("Filhoses".equals(item.getProductName())) {
+                    continue;
+                }
+                items.add(itemRequest(item));
+            }
+            if (items.isEmpty()) {
+                return;
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    "Nota papel N.º 3088. Nota: «Se Der». Filhoses riscados (não importados). Ano na nota 2028; usado 2026.",
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Removed crossed-out Filhoses from paper order 3088");
+        });
+    }
+
+    private void correctSugarFreeNotes(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3028").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            boolean needsCoscoroes = order.getItems().stream()
+                    .anyMatch(item -> "Coscorões".equals(item.getProductName()) && isBlank(item.getNotes()));
+            boolean needsFilhoses = order.getItems().stream()
+                    .anyMatch(item -> "Filhoses".equals(item.getProductName()) && isBlank(item.getNotes()));
+            if (!needsCoscoroes && !needsFilhoses) {
+                return;
+            }
+            List<OrderItemRequest> items = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                String notes = item.getNotes();
+                if ("Coscorões".equals(item.getProductName()) && isBlank(notes)) {
+                    notes = "6 sem açúcar";
+                } else if ("Filhoses".equals(item.getProductName()) && isBlank(notes)) {
+                    notes = "5 sem açúcar";
+                }
+                items.add(new OrderItemRequest(
+                        item.getProduct().getId(),
+                        item.getQuantity(),
+                        item.getWeightKg(),
+                        item.getFinalWeightKg(),
+                        notes));
+            }
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    order.getNotes(),
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Added sugar-free notes to paper order 3028");
+        });
+    }
+
+    private static OrderItemRequest itemRequest(OrderItem item) {
+        return new OrderItemRequest(
+                item.getProduct().getId(),
+                item.getQuantity(),
+                item.getWeightKg(),
+                item.getFinalWeightKg(),
+                item.getNotes());
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private static String paperNumber(String notes) {
