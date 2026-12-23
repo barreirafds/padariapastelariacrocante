@@ -644,7 +644,7 @@
       "customerName": "Paula Pereira",
       "customerPhone": "932558205",
       "pickupAt": "2026-12-24T08:00:00",
-      "notes": "Nota papel N.º 3088. Nota: «Se Der». Sonhos riscados (não importados).",
+      "notes": "Nota papel N.º 3088. Nota: «Se Der». Filhoses riscados (não importados). Ano na nota 2028; usado 2026.",
       "items": [
         {
           "product": "Fatias Douradas",
@@ -657,12 +657,6 @@
           "quantity": "1",
           "weightKg": "0.500",
           "notes": "0,5 kg"
-        },
-        {
-          "product": "Filhoses",
-          "quantity": "6",
-          "weightKg": null,
-          "notes": null
         }
       ]
     },
@@ -1289,7 +1283,7 @@
           "product": "Coscorões",
           "quantity": "12",
           "weightKg": null,
-          "notes": null
+          "notes": "6 sem açúcar"
         },
         {
           "product": "Sonhos",
@@ -1307,7 +1301,7 @@
           "product": "Filhoses",
           "quantity": "10",
           "weightKg": null,
-          "notes": null
+          "notes": "5 sem açúcar"
         },
         {
           "product": "Torta Brigadeiro",
@@ -1425,6 +1419,54 @@
           "quantity": "8",
           "weightKg": null,
           "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000056",
+      "customerName": "Maria Luiza Oliveira",
+      "customerPhone": "968394430",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3132. Ano omitido na nota; usado 2026. «Rabanadas» registadas como Fatias Douradas.",
+      "items": [
+        {
+          "product": "Sonhos",
+          "quantity": "24",
+          "weightKg": "1.800",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "24",
+          "weightKg": null,
+          "notes": "Na nota: rabanadas"
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "24",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000057",
+      "customerName": "Luisa Rodriguez (Veg)",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3111. Sem telefone na nota.",
+      "items": [
+        {
+          "product": "Sonhos",
+          "quantity": "12",
+          "weightKg": "0.900",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "pequeno; peso estimado 0,5 kg"
         }
       ]
     }
