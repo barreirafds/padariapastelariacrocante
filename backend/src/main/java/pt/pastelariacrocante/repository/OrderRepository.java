@@ -16,6 +16,8 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 
     boolean existsByOrderNumber(String orderNumber);
 
+    boolean existsByNotesContaining(String notes);
+
     @Query("""
             select distinct o from Order o
             left join fetch o.items
