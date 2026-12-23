@@ -2702,6 +2702,282 @@
           "notes": "Na nota: tarte merengada. Peso estimado 1 kg (a confirmar)"
         }
       ]
+    },
+    {
+      "orderNumber": "ENC-2026-000102",
+      "customerName": "Miguel de Frel",
+      "customerPhone": "33768948929",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3139. Telefone na nota: +33 768 948929.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000103",
+      "customerName": "Elizabeth Campa",
+      "customerPhone": "914368653",
+      "pickupAt": "2026-12-24T09:00:00",
+      "notes": "Nota papel N.º 3140. Nome lido como escrito na nota. «Stalado» registado como Bolo Estartalado. «Rabanadas» registadas como Fatias Douradas.",
+      "items": [
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Na nota: Stalado. Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Na nota: (A Campa). Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": "Na nota: rabanadas"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000104",
+      "customerName": "Joana Lameiras",
+      "customerPhone": "911039337",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3141. Quantidade da fogaça corrigida na nota para 2.",
+      "items": [
+        {
+          "product": "Fogaça",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Peso estimado (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000105",
+      "customerName": "Andréia",
+      "customerPhone": "917757939",
+      "pickupAt": "2026-12-31T11:00:00",
+      "notes": "Nota papel N.º 3142. Ano omitido na nota; usado 2026. 10 tequenhos na nota, produto ainda sem preço no catálogo.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000106",
+      "customerName": "Carla Cabral",
+      "customerPhone": "938714540",
+      "pickupAt": "2026-12-24T14:00:00",
+      "notes": "Nota papel N.º 3143. Ano omitido na nota; usado 2026. Hora escrita 2:00; registada 14:00.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000107",
+      "customerName": "Elisabete",
+      "customerPhone": "917771757",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3144.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000108",
+      "customerName": "Tiago",
+      "customerPhone": "914748232",
+      "pickupAt": "2026-12-24T09:00:00",
+      "notes": "Nota papel N.º 3148.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Lampreia",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Peso estimado 1 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000109",
+      "customerName": "Margarida Na",
+      "customerPhone": "914974430",
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3149. Na nota: 2 Pão Semea, 1 mais pequeno.",
+      "items": [
+        {
+          "product": "Pão da Avó",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Na nota: Pão de Sêmea, 1 mais pequeno. Peso estimado 0,4 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000110",
+      "customerName": "Gordo (Walt)",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3150. Sem telefone e sem hora na nota — hora 10:00 por omissão. Nome lido como escrito na nota.",
+      "items": [
+        {
+          "product": "Pão da Avó",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Na nota: Pão de Sêmea. Peso estimado 0,4 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000111",
+      "customerName": "Diogo Silva",
+      "customerPhone": "968421769",
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3151.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000112",
+      "customerName": "Henrique Bear Martin",
+      "customerPhone": "920664812",
+      "pickupAt": "2026-12-24T07:00:00",
+      "notes": "Nota papel N.º 3152. Nome lido como escrito na nota.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Golfiados",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000113",
+      "customerName": "Paulo Belle",
+      "customerPhone": "938101731",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3153.",
+      "items": [
+        {
+          "product": "Pão da Avó",
+          "quantity": "1",
+          "weightKg": "0.400",
+          "notes": "Na nota: Pão de Sêmea. Peso estimado 0,4 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000114",
+      "customerName": "Janira",
+      "customerPhone": "914174693",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3154. Ano omitido na nota; usado 2026. Nome lido como escrito na nota.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Peso estimado 1 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000115",
+      "customerName": "Virgínia",
+      "customerPhone": "961075476",
+      "pickupAt": "2026-12-24T14:00:00",
+      "notes": "Nota papel N.º 3156. Ano omitido na nota; usado 2026. Hora escrita 2:00; registada 14:00. «startalado» registado como Bolo Estartalado.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Na nota: startalado. Peso estimado 1 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000116",
+      "customerName": "Rui Roche",
+      "customerPhone": "963572978",
+      "pickupAt": "2026-12-24T08:00:00",
+      "notes": "Nota papel N.º 3157.",
+      "items": [
+        {
+          "product": "Pão da Avó",
+          "quantity": "3",
+          "weightKg": "1.200",
+          "notes": "Na nota: Pan Semea. Peso estimado 0,4 kg/un (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000117",
+      "customerName": "Leonardo",
+      "customerPhone": "928281547",
+      "pickupAt": "2026-12-24T09:00:00",
+      "notes": "Nota papel N.º 3158. Ano omitido na nota; usado 2026.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
     }
   ]
 }
