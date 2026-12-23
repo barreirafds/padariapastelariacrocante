@@ -2771,13 +2771,19 @@
       "customerName": "Andréia",
       "customerPhone": "917757939",
       "pickupAt": "2026-12-31T11:00:00",
-      "notes": "Nota papel N.º 3142. Ano omitido na nota; usado 2026. 10 tequenhos na nota, produto ainda sem preço no catálogo.",
+      "notes": "Nota papel N.º 3142. Ano omitido na nota; usado 2026.",
       "items": [
         {
           "product": "Pão de Jamón",
           "quantity": "1",
           "weightKg": "1.000",
           "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Tequenhos (10)",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": "Na nota: 10 tequenhos"
         }
       ]
     },
@@ -2976,6 +2982,21 @@
           "quantity": "1",
           "weightKg": "1.000",
           "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000118",
+      "customerName": "Pedro",
+      "customerPhone": "966368574",
+      "pickupAt": "2026-12-24T14:00:00",
+      "notes": "Nota papel N.º 3155.",
+      "items": [
+        {
+          "product": "Travesseiro de Noiva",
+          "quantity": "1",
+          "weightKg": null,
+          "notes": "Na nota: travesseiro da noiva"
         }
       ]
     }
