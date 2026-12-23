@@ -1322,6 +1322,21 @@
           "notes": "fatiadas; peso estimado"
         }
       ]
+    },
+    {
+      "orderNumber": "ENC-2026-000052",
+      "customerName": "Gabriela Medina",
+      "customerPhone": "913712024",
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3127. Ano omitido na nota; usado 2026.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "2",
+          "weightKg": "2.000",
+          "notes": "Peso estimado 1 kg/un"
+        }
+      ]
     }
   ]
 }

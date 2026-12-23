@@ -29,7 +29,7 @@ import java.util.List;
 
 /**
  * Imports handwritten paper orders from {@code import/paper-orders.json}.
- * Idempotent: existing order numbers are skipped.
+ * Idempotent: an existing paper slip number, or an existing order number when the slip has none, is skipped.
  */
 @Component
 @Profile("!test")
@@ -86,7 +86,12 @@ public class PaperOrderImporter implements ApplicationRunner {
             if (order.orderNumber() == null || order.orderNumber().isBlank()) {
                 continue;
             }
-            if (orderRepository.existsByOrderNumber(order.orderNumber())) {
+            String paperNumber = paperNumber(order.notes());
+            if (paperNumber != null && orderRepository.existsByNotesContaining("Nota papel N.º " + paperNumber)) {
+                skipped++;
+                continue;
+            }
+            if (paperNumber == null && orderRepository.existsByOrderNumber(order.orderNumber())) {
                 skipped++;
                 continue;
             }
@@ -120,11 +125,22 @@ public class PaperOrderImporter implements ApplicationRunner {
                     orderRepository.save(entity);
                 }
             });
+
             created++;
         }
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
+    }
+
+    private static String paperNumber(String notes) {
+        if (notes == null) {
+            return null;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("Nota papel N\\.?[ºo°.]?\\s*(\\d+)", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(notes);
+        return matcher.find() ? matcher.group(1) : null;
     }
 
     private static String blankToNull(String value) {
