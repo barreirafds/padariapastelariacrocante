@@ -2321,7 +2321,7 @@
       "customerName": "Marisia Broças",
       "customerPhone": "964964112",
       "pickupAt": "2026-12-24T11:00:00",
-      "notes": "Nota papel N.º 3120. Nome na nota parcialmente riscado; lido como Marisia Broças. Extra na nota: 8 Chamuças — produto não no catálogo.",
+      "notes": "Nota papel N.º 3120. Nome na nota parcialmente riscado; lido como Marisia Broças. Extra na nota: 8 Chamuças — produto não no catálogo. Mini salgado «Frios» registado como Fiambre (confirmar).",
       "items": [
         {
           "product": "Sonhos",
@@ -2454,9 +2454,9 @@
     {
       "orderNumber": "ENC-2026-000096",
       "customerName": "Mª João",
-      "customerPhone": "966868227",
+      "customerPhone": "966868827",
       "pickupAt": "2026-12-24T10:00:00",
-      "notes": "Nota papel N.º 3091. Telefones na nota: 966868227 e 966868271. «startalado» registado como Bolo Estartalado.",
+      "notes": "Nota papel N.º 3091. Telefones na nota: 966868827 e 966868271. «startalado» registado como Bolo Estartalado.",
       "items": [
         {
           "product": "Bolo Rei Tradicional",
