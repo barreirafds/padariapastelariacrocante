@@ -1784,6 +1784,537 @@
           "notes": "Peso estimado 1 kg/un (a confirmar)"
         }
       ]
+    },
+    {
+      "orderNumber": "ENC-2026-000076",
+      "customerName": "Hugo As",
+      "customerPhone": "962256869",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3116. Extra na nota: 1 Bolo Brigadeiro c/ Nozes — produto não no catálogo.",
+      "items": [
+        {
+          "product": "Tronco de Natal de Chocolate",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "15",
+          "weightKg": "1.125",
+          "notes": "Peso estimado na importação (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000077",
+      "customerName": "Ivone",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T14:00:00",
+      "notes": "Nota papel N.º 3110. Sem telefone na nota.",
+      "items": [
+        {
+          "product": "Sonhos",
+          "quantity": "20",
+          "weightKg": "1.500",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Lampreia",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg. Na nota: pc água I"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000078",
+      "customerName": "Ana Tareco",
+      "customerPhone": "964843593",
+      "pickupAt": "2026-12-24T13:00:00",
+      "notes": "Nota papel N.º 3123.",
+      "items": [
+        {
+          "product": "Castanha de Ovo",
+          "quantity": "20",
+          "weightKg": "2.000",
+          "notes": "Qtd 20; peso estimado 2 kg (a confirmar)"
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": "Na nota com aspas de repetição: Batata Doce"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000079",
+      "customerName": "Florin",
+      "customerPhone": "966787762",
+      "pickupAt": "2026-12-24T11:00:00",
+      "notes": "Nota papel N.º 3130.",
+      "items": [
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000080",
+      "customerName": "Rui Nunes",
+      "customerPhone": "964223608",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3093.",
+      "items": [
+        {
+          "product": "Filhoses",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": "Na nota: Azevias Batata"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000081",
+      "customerName": "Ivette",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3066. Sem telefone na nota. 12 sonhos riscados na nota (não importados).",
+      "items": [
+        {
+          "product": "Coscorões",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000082",
+      "customerName": "Sandra",
+      "customerPhone": "965593406",
+      "pickupAt": "2026-12-24T13:00:00",
+      "notes": "Nota papel N.º 3094.",
+      "items": [
+        {
+          "product": "Coscorões",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "12",
+          "weightKg": "0.900",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Castanha de Ovo",
+          "quantity": "8",
+          "weightKg": "0.800",
+          "notes": "Qtd 8; peso estimado 0,8 kg (a confirmar)"
+        },
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "pequeno; peso estimado 0,5 kg"
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": "Na nota: Azevias Batata"
+        },
+        {
+          "product": "Bolo Rei de Gila",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "pequeno; peso estimado 0,5 kg"
+        },
+        {
+          "product": "Fogaça",
+          "quantity": "1",
+          "weightKg": "0.400",
+          "notes": "Fatiada; peso estimado (a confirmar)"
+        },
+        {
+          "product": "Vianinha",
+          "quantity": "8",
+          "weightKg": null,
+          "notes": "escrito «Vianas»"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000083",
+      "customerName": "Sandra",
+      "customerPhone": "929298134",
+      "pickupAt": "2026-12-24T13:00:00",
+      "notes": "Nota papel N.º 3131. Telefone diferente da nota 3094 (também Sandra).",
+      "items": [
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000084",
+      "customerName": "Rui Maine",
+      "customerPhone": "911187733",
+      "pickupAt": "2026-12-24T12:06:00",
+      "notes": "Nota papel N.º 3095. Extra na nota: 1 Tronco Natal Pequeno — falta o sabor (chocolate ou doce de ovos); não importado.",
+      "items": [
+        {
+          "product": "Torta de Laranja",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Na nota: Torta Laranja. Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Tarte de Amêndoa",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": "Na nota: Batata Doce"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000085",
+      "customerName": "Carlos Viegas",
+      "customerPhone": "967282953",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3096. Extra na nota: 1 Torta Chocolate Pequena — produto não no catálogo.",
+      "items": [
+        {
+          "product": "Vianinha",
+          "quantity": "20",
+          "weightKg": null,
+          "notes": "escrito «Vianas»"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000086",
+      "customerName": "António",
+      "customerPhone": "967040848",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3098. «startalado» registado como Bolo Estartalado. «tarte merengada» registada como Tarte de Limão Merengada.",
+      "items": [
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": "Na nota: Azevias Batata"
+        },
+        {
+          "product": "Broa Espécie",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Qtd 6; peso estimado 0,6 kg (a confirmar)"
+        },
+        {
+          "product": "Broa Castelar",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Qtd 6; peso estimado 0,6 kg (a confirmar)"
+        },
+        {
+          "product": "Castanha de Ovo",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Qtd 6; peso estimado 0,6 kg (a confirmar)"
+        },
+        {
+          "product": "Tarte de Limão Merengada",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000087",
+      "customerName": "Elsa Valentim",
+      "customerPhone": "913868879",
+      "pickupAt": "2026-12-24T08:30:00",
+      "notes": "Nota papel N.º 3108.",
+      "items": [
+        {
+          "product": "Azevias de Grão",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "2",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000088",
+      "customerName": "Miguel Quaresma",
+      "customerPhone": "915305714",
+      "pickupAt": "2026-12-24T14:00:00",
+      "notes": "Nota papel N.º 3107. Na nota «Tarte de Laranja» registada como Torta de Laranja. Extra na nota: 500g Trouxas de fios — produto não no catálogo. Queijadas de ovos riscadas (não importadas).",
+      "items": [
+        {
+          "product": "Tarte de Amêndoa",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Torta de Laranja",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Na nota: Tarte de Laranja. Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Bola de Carne",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000089",
+      "customerName": "Emília Pinto",
+      "customerPhone": "965108360",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3109. Ano na nota 20; usado 2026.",
+      "items": [
+        {
+          "product": "Tronco de Natal de Chocolate",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "5",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Tarte de Maçã",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000090",
+      "customerName": "Susana",
+      "customerPhone": "933286598",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3097.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "6",
+          "weightKg": "0.450",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Tronco de Natal de Chocolate",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Lampreia",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000091",
+      "customerName": "Joana Guedes",
+      "customerPhone": null,
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3114. Sem telefone na nota. «tronco de natal de ovo» registado como Tronco de Natal de Doce de Ovos.",
+      "items": [
+        {
+          "product": "Tronco de Natal de Doce de Ovos",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000092",
+      "customerName": "Helena",
+      "customerPhone": "936329876",
+      "pickupAt": "2026-12-24T09:00:00",
+      "notes": "Nota papel N.º 3115. Broas Castel riscadas na nota; a linha ficou 6 castanhas de ovo.",
+      "items": [
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "12",
+          "weightKg": "0.900",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": "a separar"
+        },
+        {
+          "product": "Broa Espécie",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Qtd 6; peso estimado 0,6 kg (a confirmar)"
+        },
+        {
+          "product": "Castanha de Ovo",
+          "quantity": "6",
+          "weightKg": "0.600",
+          "notes": "Qtd 6; peso estimado 0,6 kg (a confirmar)"
+        },
+        {
+          "product": "Filhoses",
+          "quantity": "3",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
     }
   ]
 }
