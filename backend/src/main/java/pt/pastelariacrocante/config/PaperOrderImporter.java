@@ -417,6 +417,9 @@ public class PaperOrderImporter implements ApplicationRunner {
         addMissingLine(principal, "3137", "Pão da Avó", "2", "0.800",
                 "Na nota: Pão de Sêmea. Peso estimado 0,4 kg/un (a confirmar)",
                 "Nota papel N.º 3137. Ano omitido na nota; usado 2026.");
+        addMissingLine(principal, "3142", "Tequenhos (10)", "1", null,
+                "Na nota: 10 tequenhos",
+                "Nota papel N.º 3142. Ano omitido na nota; usado 2026.");
     }
 
     private void addMissingLine(UserPrincipal principal,
