@@ -136,6 +136,7 @@ public class PaperOrderImporter implements ApplicationRunner {
         restoreMissingFatias(principal);
         correctCrossedFilhoses(principal);
         correctSugarFreeNotes(principal);
+        restoreMissingFogacas(principal);
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
@@ -246,6 +247,33 @@ public class PaperOrderImporter implements ApplicationRunner {
                     items,
                     order.getVersion().longValue()), principal, "paper-import");
             log.info("Added sugar-free notes to paper order 3028");
+        });
+    }
+
+    private void restoreMissingFogacas(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3075").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            boolean hasFogaca = order.getItems().stream()
+                    .anyMatch(item -> "Fogaça".equals(item.getProductName()));
+            if (hasFogaca) {
+                return;
+            }
+            var fogaca = productRepository.findByName("Fogaça")
+                    .orElseThrow(() -> new IllegalStateException("Produto em falta para importação: Fogaça"));
+            List<OrderItemRequest> items = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                items.add(itemRequest(item));
+            }
+            items.add(new OrderItemRequest(fogaca.getId(), new BigDecimal("2"), new BigDecimal("0.800"), null,
+                    "Fatiadas; peso estimado (a confirmar)"));
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    order.getNotes(),
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Added 2 Fogaça to paper order 3075");
         });
     }
 
