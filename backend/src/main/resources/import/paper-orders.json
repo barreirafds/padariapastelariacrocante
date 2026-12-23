@@ -2567,14 +2567,8 @@
       "customerName": "António Farinha",
       "customerPhone": "926858652",
       "pickupAt": "2026-12-24T12:00:00",
-      "notes": "Nota papel N.º 3137. Ano omitido na nota; usado 2026.",
+      "notes": "Nota papel N.º 3137. Ano omitido na nota; usado 2026. Extra na nota: 2 Pão de Sêmea — produto não no catálogo.",
       "items": [
-        {
-          "product": "Pão de Jamón",
-          "quantity": "2",
-          "weightKg": "2.000",
-          "notes": "Peso estimado 1 kg/un"
-        },
         {
           "product": "Hallaca",
           "quantity": "6",
