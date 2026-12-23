@@ -208,8 +208,16 @@ textarea.field-input {
   body.printing-receipt .print-root {
     display: block !important;
     position: static !important;
-    width: 100% !important;
+    width: 8cm !important;
+    max-width: 8cm !important;
+    margin: 0 auto !important;
     background: #fff !important;
+  }
+
+  body.printing-receipt .receipt-80,
+  body.printing-receipt .receipt-page.receipt-80 {
+    width: 8cm !important;
+    max-width: 8cm !important;
   }
 
   body.printing-production .app-shell,
@@ -252,7 +260,8 @@ textarea.field-input {
 }
 
 .receipt-80 {
-  width: 80mm;
+  width: 8cm;
+  max-width: 8cm;
   padding: 3mm;
   font-family: "Courier New", ui-monospace, monospace;
   font-size: 12px;

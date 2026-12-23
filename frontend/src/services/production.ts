@@ -2,6 +2,7 @@ import type { PricingType, ProductionDay, ProductionLine, ProductionPeriod } fro
 import { api } from "@/services/api";
 import { downloadText, toCsv } from "@/utils/csv";
 import { paperNumberFromNotes } from "@/utils/paperNumber";
+import { formatWeight } from "@/utils/money";
 
 export { paperNumberFromNotes };
 
@@ -39,7 +40,7 @@ export async function exportProduction(params: ProductionQuery): Promise<Blob> {
     Produto: item.productName,
     Categoria: item.categoryName,
     Quantidade: item.totalQuantity,
-    "Peso (kg)": item.totalEstimatedWeight ?? "",
+    "Peso (kg)": item.totalEstimatedWeight ? formatWeight(item.totalEstimatedWeight) : "",
     Encomendas: item.orderCount,
     Preparadas: item.preparedQuantity,
     "Por preparar": item.remainingQuantity,
@@ -58,7 +59,7 @@ export function exportProductionProductDetail(
     "Nº encomenda": line.orderNumber,
     Cliente: line.customerName,
     Quantidade: line.quantity,
-    "Peso (kg)": line.estimatedWeight ?? "",
+    "Peso (kg)": line.estimatedWeight ? formatWeight(line.estimatedWeight) : "",
     Hora: line.pickupTime,
     Notas: line.notes,
   }));

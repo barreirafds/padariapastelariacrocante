@@ -129,7 +129,7 @@ export function SettingsPage() {
           <Field label="Formato predefinido">
             <SelectInput value={form.printFormat} onChange={(event) => patch("printFormat", event.target.value as PrintFormat)}>
               <option value={Formats.MM58}>58 mm</option>
-              <option value={Formats.MM80}>80 mm</option>
+              <option value={Formats.MM80}>8 cm</option>
               <option value={Formats.A4}>A4</option>
             </SelectInput>
           </Field>

@@ -58,7 +58,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         assertEquals(null, settings.getAddress());
         assertEquals("Obrigado pela sua preferência!", settings.getReceiptFooter());
         assertEquals("ENC", settings.getOrderPrefix());
-        assertEquals("A4", settings.getDefaultPrintFormat());
+        assertEquals("MM80", settings.getDefaultPrintFormat());
         assertEquals(Boolean.TRUE, settings.getShowLogoOnReceipt());
         assertEquals(Boolean.TRUE, settings.getSeasonalOrdersEnabled());
         assertEquals(12, settings.getSeasonalStartMonth());
@@ -75,7 +75,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.businessName").value("Pastelaria Crocante"))
                 .andExpect(jsonPath("$.receiptFooter").value("Obrigado pela sua preferência!"))
                 .andExpect(jsonPath("$.orderPrefix").value("ENC"))
-                .andExpect(jsonPath("$.defaultPrintFormat").value("A4"))
+                .andExpect(jsonPath("$.defaultPrintFormat").value("MM80"))
                 .andExpect(jsonPath("$.showLogoOnReceipt").value(true))
                 .andExpect(jsonPath("$.seasonalOrdersEnabled").value(true))
                 .andExpect(jsonPath("$.seasonalStartMonth").value(12))

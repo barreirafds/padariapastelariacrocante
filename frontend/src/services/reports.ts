@@ -1,7 +1,7 @@
 import type { ReportResult, ReportType } from "@/types";
 import { api } from "@/services/api";
 import { listCustomers } from "@/services/customers";
-import { formatCurrency } from "@/utils/money";
+import { formatCurrency, formatWeight } from "@/utils/money";
 import { PRICING_TYPE_LABEL, PAYMENT_METHOD_LABEL } from "@/utils/labels";
 import type { PaymentMethod, PricingType } from "@/types";
 
@@ -91,7 +91,7 @@ async function productsReport(type: ReportType, from: string, to: string): Promi
       category: String(line.category ?? ""),
       pricing: PRICING_TYPE_LABEL[String(line.pricingType) as PricingType] ?? String(line.pricingType ?? ""),
       quantity: line.quantity == null ? "" : String(line.quantity),
-      weight: line.weightKg == null ? "" : String(line.weightKg),
+      weight: line.weightKg == null ? "" : formatWeight(line.weightKg as string | number),
       revenue: formatCurrency(line.revenue as string),
       lines: Number(line.lineCount ?? 0),
     })),

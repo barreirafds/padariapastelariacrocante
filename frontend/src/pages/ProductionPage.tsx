@@ -12,7 +12,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { listCategories } from "@/services/catalog";
 import { exportProduction, exportProductionProductDetail, getProduction, prepareProductionItem } from "@/services/production";
 import { downloadBlob, downloadText, toCsv } from "@/utils/csv";
-import { formatAmount } from "@/utils/money";
+import { formatWeight } from "@/utils/money";
 import { formatLongDate, lisbonToday, timeInRange } from "@/utils/dates";
 import { getErrorMessage } from "@/utils/errors";
 import { useSettings } from "@/contexts/SettingsContext";
@@ -219,7 +219,7 @@ export function ProductionPage() {
                 <h2 className="text-lg font-semibold">{selectedProduct.productName}</h2>
                 <p className="text-sm text-muted">
                   {selectedProduct.categoryName} · {selectedProduct.lines.length} encomendas · total {selectedProduct.totalQuantity}
-                  {selectedProduct.totalEstimatedWeight ? ` · ${formatAmount(selectedProduct.totalEstimatedWeight)} kg` : ""}
+                  {selectedProduct.totalEstimatedWeight ? ` · ${formatWeight(selectedProduct.totalEstimatedWeight)} kg` : ""}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -252,7 +252,7 @@ export function ProductionPage() {
                       <td className="py-3 pr-3 text-muted">{line.orderNumber || "-"}</td>
                       <td className="py-3 pr-3 font-medium">{line.customerName || "—"}</td>
                       <td className="py-3 pr-3 font-semibold">{line.quantity}</td>
-                      <td className="py-3 pr-3">{line.estimatedWeight ? `${formatAmount(line.estimatedWeight)} kg` : "—"}</td>
+                      <td className="py-3 pr-3">{line.estimatedWeight ? `${formatWeight(line.estimatedWeight)} kg` : "—"}</td>
                       <td className="py-3 pr-3">{line.pickupTime || "—"}</td>
                       <td className="py-3 pr-3 text-muted">{line.notes || "—"}</td>
                       <td className="py-3 text-right">
@@ -297,12 +297,12 @@ export function ProductionPage() {
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
                   <div><dt className="text-muted">Quantidade</dt><dd className="text-lg font-semibold">{item.totalQuantity}</dd></div>
-                  <div><dt className="text-muted">Peso estimado</dt><dd className="font-semibold">{item.totalEstimatedWeight ? `${formatAmount(item.totalEstimatedWeight)} kg` : "-"}</dd></div>
-                  <div><dt className="text-muted">Peso confirmado</dt><dd className="font-semibold">{item.totalConfirmedWeight ? `${formatAmount(item.totalConfirmedWeight)} kg` : "-"}</dd></div>
+                  <div><dt className="text-muted">Peso estimado</dt><dd className="font-semibold">{item.totalEstimatedWeight ? `${formatWeight(item.totalEstimatedWeight)} kg` : "-"}</dd></div>
+                  <div><dt className="text-muted">Peso confirmado</dt><dd className="font-semibold">{item.totalConfirmedWeight ? `${formatWeight(item.totalConfirmedWeight)} kg` : "-"}</dd></div>
                   <div><dt className="text-muted">Por preparar</dt><dd className="font-semibold">{item.remainingQuantity}</dd></div>
                 </dl>
                 {item.pricingType === "HYBRID" && (
-                  <p className="mt-2 text-sm">Sonhos: {item.unitPricedQuantity ?? 0} un. ao preço unitário · {item.weightPricedQuantity ?? 0} un. ao preço por peso. Total a produzir: {item.totalQuantity} un.{item.totalEstimatedWeight ? ` / ${formatAmount(item.totalEstimatedWeight)} kg` : ""}.</p>
+                  <p className="mt-2 text-sm">Sonhos: {item.unitPricedQuantity ?? 0} un. ao preço unitário · {item.weightPricedQuantity ?? 0} un. ao preço por peso. Total a produzir: {item.totalQuantity} un.{item.totalEstimatedWeight ? ` / ${formatWeight(item.totalEstimatedWeight)} kg` : ""}.</p>
                 )}
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-cream">
                   <div className="h-full bg-bordeaux" style={{ width: `${progress}%` }} />
@@ -332,7 +332,7 @@ export function ProductionPage() {
                             <td className="py-2 pr-3">{line.customerName || "—"}</td>
                             <td className="py-2 pr-3 font-semibold">
                               {line.quantity}
-                              {line.estimatedWeight ? ` · ${formatAmount(line.estimatedWeight)} kg` : ""}
+                              {line.estimatedWeight ? ` · ${formatWeight(line.estimatedWeight)} kg` : ""}
                             </td>
                             <td className="py-2 pr-3">{line.pickupTime || "—"}</td>
                             <td className="py-2 text-right">
@@ -379,7 +379,7 @@ export function ProductionPage() {
                   <td>{line.orderNumber}</td>
                   <td>{line.customerName}</td>
                   <td>{line.quantity}</td>
-                  <td>{line.estimatedWeight ? `${formatAmount(line.estimatedWeight)} kg` : "-"}</td>
+                  <td>{line.estimatedWeight ? `${formatWeight(line.estimatedWeight)} kg` : "-"}</td>
                   <td>{line.pickupTime || "-"}</td>
                   <td>{line.notes || ""}</td>
                 </tr>
@@ -397,7 +397,7 @@ export function ProductionPage() {
                   <td>{item.productName}</td>
                   <td>{item.categoryName}</td>
                   <td>{item.totalQuantity}</td>
-                  <td>{item.totalEstimatedWeight ? `${formatAmount(item.totalEstimatedWeight)} kg` : "-"}</td>
+                  <td>{item.totalEstimatedWeight ? `${formatWeight(item.totalEstimatedWeight)} kg` : "-"}</td>
                   <td>{item.orderCount}</td>
                   <td>{item.lines.map((line) => line.notes).filter(Boolean).join("; ")}</td>
                 </tr>

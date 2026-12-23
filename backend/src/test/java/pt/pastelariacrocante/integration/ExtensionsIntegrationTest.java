@@ -43,7 +43,7 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.receiptFooter").value("Obrigado pela sua preferência!"))
                     .andExpect(jsonPath("$.orderPrefix").value("ENC"))
-                    .andExpect(jsonPath("$.defaultPrintFormat").value("A4"))
+                    .andExpect(jsonPath("$.defaultPrintFormat").value("MM80"))
                     .andExpect(jsonPath("$.seasonalOrdersEnabled").value(true))
                     .andExpect(jsonPath("$.seasonalStartMonth").value(12))
                     .andExpect(jsonPath("$.seasonalStartDay").value(2))

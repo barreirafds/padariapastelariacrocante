@@ -1,6 +1,6 @@
 import type { AppSettings, Order, PrintFormat, ReceiptCopy } from "@/types";
 import { formatDate, formatDateTime, formatTime } from "@/utils/dates";
-import { formatCurrency, formatAmount } from "@/utils/money";
+import { formatCurrency, formatAmount, formatWeight } from "@/utils/money";
 import { PAYMENT_STATUS_LABEL } from "@/utils/labels";
 import { formatPhone } from "@/utils/phone";
 
@@ -28,9 +28,10 @@ export function ReceiptDocument({
   format: PrintFormat;
 }) {
   const production = copy === "PRODUCTION";
+  const receiptFormat = copy === "CUSTOMER" ? "MM80" : format;
   const logo = settings.showLogoOnReceipt ? (settings.logoUrl || "/logo-mark.png") : null;
   return (
-    <article className={`${formatClass(format)} receipt-page`}>
+    <article className={`${formatClass(receiptFormat)} receipt-page`}>
       {logo && <img src={logo} alt="" className="receipt-logo" />}
       <p className="text-center font-bold">{settings.businessName || "Pastelaria Crocante"}</p>
       {settings.slogan && <p className="text-center">{settings.slogan}</p>}
@@ -64,7 +65,7 @@ export function ReceiptDocument({
           {item.pricingType !== "UNIT" && (
             <p>
               {item.quantity} un.
-              {(item.finalWeight || item.estimatedWeight) ? ` | ${formatAmount(item.finalWeight || item.estimatedWeight)} kg` : ""}
+              {(item.finalWeight || item.estimatedWeight) ? ` | ${formatWeight(item.finalWeight || item.estimatedWeight)} kg` : ""}
               {!production && item.pricePerKg && item.pricingType === "WEIGHT" ? ` · ${formatAmount(item.pricePerKg)} €/kg` : ""}
               {!production && item.pricingType === "HYBRID" && item.pricePerUnit && !item.estimatedWeight ? ` x ${formatCurrency(item.pricePerUnit)}` : ""}
               {!production && item.pricingType === "HYBRID" && item.pricePerKg && item.estimatedWeight ? ` · ${formatAmount(item.pricePerKg)} €/kg` : ""}
