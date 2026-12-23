@@ -54,7 +54,7 @@ export function CustomerProfilePage() {
       const next = await getCustomerProfile(Number(id));
       setProfile(next);
       setName(next.name);
-      setPhone(next.phone);
+      setPhone(next.phone || "");
       setEmail(next.email);
       setNif(next.nif ?? "");
       setAddress(next.address ?? "");
@@ -73,11 +73,16 @@ export function CustomerProfilePage() {
 
   async function saveProfile() {
     if (!profile) return;
+    const phoneDigits = normalizePhone(phone);
+    if (phoneDigits.length > 0 && phoneDigits.length < 9) {
+      toast.error("Indique um número de telefone válido.");
+      return;
+    }
     setSaving(true);
     try {
       await updateCustomer(profile.id, {
         name: name.trim(),
-        phone: normalizePhone(phone),
+        phone: phoneDigits,
         email: email.trim() || null,
         nif,
         address,
@@ -152,7 +157,7 @@ export function CustomerProfilePage() {
         <h2 className="font-semibold">Dados do cliente</h2>
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="Nome"><TextInput value={name} onChange={(event) => setName(event.target.value)} /></Field>
-          <Field label="Telefone"><TextInput value={phone} onChange={(event) => setPhone(event.target.value)} /></Field>
+          <Field label="Telefone (opcional)"><TextInput inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" /></Field>
           <Field label="E-mail"><TextInput value={email} onChange={(event) => setEmail(event.target.value)} /></Field>
           <Field label="NIF"><TextInput value={nif} onChange={(event) => setNif(event.target.value)} /></Field>
           <div className="md:col-span-2"><Field label="Morada"><TextInput value={address} onChange={(event) => setAddress(event.target.value)} /></Field></div>

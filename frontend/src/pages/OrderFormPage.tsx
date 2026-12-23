@@ -150,7 +150,7 @@ export function OrderFormPage() {
         setCustomerId(order.customerId);
         setPaperNumber(order.paperNumber || paperNumberFromNotes(order.notes));
         setName(order.customerName);
-        setPhone(order.customerPhone);
+        setPhone(order.customerPhone || "");
         setEmail(order.customerEmail);
         setDate(pickup.date || lisbonToday());
         setTime(pickup.time || "15:00");
@@ -221,7 +221,8 @@ export function OrderFormPage() {
       next.paperNumber = "O n.º do papel deve ter apenas algarismos.";
     }
     if (target >= 0 && !name.trim()) next.name = "Indique o nome do cliente.";
-    if (target >= 0 && normalizePhone(phone).length < 9) next.phone = "Indique um número de telefone válido.";
+    const phoneDigits = normalizePhone(phone);
+    if (target >= 0 && phoneDigits.length > 0 && phoneDigits.length < 9) next.phone = "Indique um número de telefone válido.";
     if (target >= 1 && !date) next.date = "Indique a data de recolha.";
     if (target >= 1 && !time) next.time = "Indique a hora de recolha.";
     if (target >= 2 && items.length === 0) next.items = "Adicione pelo menos um produto.";
@@ -301,7 +302,7 @@ export function OrderFormPage() {
       const payload = {
         customerId,
         customerName: name.trim(),
-        customerPhone: normalizePhone(phone),
+        customerPhone: normalizePhone(phone) || "",
         pickupAt: `${date}T${time.slice(0, 5)}:00`,
         notes: notesWithPaperNumber(paper, notes),
         version: editing ? version : undefined,
@@ -382,7 +383,7 @@ export function OrderFormPage() {
           <Field label="Nome do Cliente" error={errors.name}>
             <TextInput value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
           </Field>
-          <Field label="Número de Telefone" error={errors.phone} hint="Ao escrever, procuramos clientes já registados.">
+          <Field label="Número de Telefone (opcional)" error={errors.phone} hint="Pode ficar vazio. Ao escrever, procuramos clientes já registados.">
             <TextInput inputMode="tel" value={phone} onChange={(event) => { setPhone(event.target.value); setCustomerId(null); }} autoComplete="tel" />
           </Field>
           <Field label="E-mail (opcional)">
@@ -399,7 +400,7 @@ export function OrderFormPage() {
                   onClick={() => {
                     setCustomerId(customer.id);
                     setName(customer.name);
-                    setPhone(formatPhone(customer.phone));
+                    setPhone(customer.phone ? formatPhone(customer.phone) : "");
                     setEmail(customer.email);
                   }}
                 >
@@ -565,7 +566,7 @@ export function OrderFormPage() {
       {step === 3 && (
         <section className="panel space-y-4 p-4 sm:p-6">
           <div className="rounded-2xl bg-cream px-4 py-4">
-            <p className="text-sm text-muted">{paperNumber.trim() ? `Nº papel ${paperNumber.trim()} · ` : ""}{name} · {formatPhone(phone)}</p>
+            <p className="text-sm text-muted">{paperNumber.trim() ? `Nº papel ${paperNumber.trim()} · ` : ""}{name}{normalizePhone(phone) ? ` · ${formatPhone(phone)}` : ""}</p>
             <p className="text-2xl font-semibold">{date ? formatLongDate(date) : ""} · {time}</p>
           </div>
           <dl className="grid gap-3 sm:grid-cols-2">
