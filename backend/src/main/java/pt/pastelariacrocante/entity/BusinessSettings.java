@@ -20,7 +20,7 @@ public class BusinessSettings {
     public static final long SINGLETON_ID = 1L;
     public static final String DEFAULT_RECEIPT_FOOTER = "Obrigado pela sua preferência!";
     public static final String DEFAULT_ORDER_PREFIX = "ENC";
-    public static final String DEFAULT_PRINT_FORMAT = "A4";
+    public static final String DEFAULT_PRINT_FORMAT = "MM80";
     public static final int DEFAULT_SEASONAL_START_MONTH = 12;
     public static final int DEFAULT_SEASONAL_START_DAY = 2;
     public static final int DEFAULT_SEASONAL_END_MONTH = 12;

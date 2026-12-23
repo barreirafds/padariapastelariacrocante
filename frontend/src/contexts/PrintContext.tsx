@@ -33,7 +33,7 @@ export function PrintProvider({ children }: { children: ReactNode }) {
     if (settings.enableCustomerCopy) copies.push(ReceiptCopyValue.CUSTOMER);
     if (settings.enableInternalCopy) copies.push(ReceiptCopyValue.INTERNAL);
     if (copies.length === 0) copies.push(ReceiptCopyValue.CUSTOMER);
-    setDraft({ order, copies, format: settings.printFormat });
+    setDraft({ order, copies, format: copies.includes(ReceiptCopyValue.CUSTOMER) ? PrintFormatValue.MM80 : settings.printFormat });
   };
 
   const toggleCopy = (copy: ReceiptCopy) => {
@@ -61,11 +61,21 @@ export function PrintProvider({ children }: { children: ReactNode }) {
       ? `${request.order.orderNumber || "encomenda"}.pdf`
       : "Pastelaria Crocante";
     document.body.classList.add("printing-receipt");
+    const pageStyle = document.createElement("style");
+    pageStyle.id = "receipt-page-size";
+    const customerReceipt = request.copies.includes(ReceiptCopyValue.CUSTOMER) || request.format === PrintFormatValue.MM80;
+    pageStyle.textContent = customerReceipt
+      ? "@page { size: 8cm auto; margin: 0; }"
+      : request.format === PrintFormatValue.MM58
+        ? "@page { size: 58mm auto; margin: 0; }"
+        : "@page { size: A4; margin: 10mm; }";
+    document.head.appendChild(pageStyle);
 
     const cleanup = () => {
       if (cleanedRef.current) return;
       cleanedRef.current = true;
       document.body.classList.remove("printing-receipt");
+      document.getElementById("receipt-page-size")?.remove();
       document.title = previousTitle;
       printingRef.current = false;
       setRequest(null);
@@ -120,7 +130,7 @@ export function PrintProvider({ children }: { children: ReactNode }) {
               <div className="flex flex-wrap gap-2">
                 {([
                   [PrintFormatValue.MM58, "58 mm"],
-                  [PrintFormatValue.MM80, "80 mm"],
+                  [PrintFormatValue.MM80, "8 cm"],
                   [PrintFormatValue.A4, "A4"],
                 ] as const).map(([value, label]) => (
                   <button

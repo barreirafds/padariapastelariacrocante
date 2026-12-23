@@ -64,6 +64,21 @@ export function requiredDepositCents(totalCents: number, threshold: MoneyInput, 
   return mulDivRoundHalfUp(totalCents, numerator, 10000);
 }
 
+/**
+ * Shows a weight with every stored decimal place. Values that lost trailing
+ * zeros in JSON still keep the three places used for kilograms.
+ */
+export function formatWeight(value: MoneyInput): string {
+  if (value == null || value === "") return "-";
+  const raw = String(value).trim().replace(/\s/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(raw)) return String(value).trim();
+  const negative = raw.startsWith("-");
+  const unsigned = negative ? raw.slice(1) : raw;
+  const [ints, frac = ""] = unsigned.split(".");
+  const decimals = frac.length > 3 ? frac : frac.padEnd(3, "0");
+  return `${negative ? "-" : ""}${ints},${decimals}`;
+}
+
 export function formatAmount(value: MoneyInput): string {
   const cents = toCents(value);
   const negative = cents < 0;

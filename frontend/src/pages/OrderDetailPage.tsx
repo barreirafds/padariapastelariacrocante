@@ -15,7 +15,7 @@ import { apiItemFromOrderItem, getOrder, updateOrder } from "@/services/orders";
 import { formatDate, formatDateTime, formatTime, isOverdue } from "@/utils/dates";
 import { getErrorMessage } from "@/utils/errors";
 import { PAYMENT_METHOD_LABEL, formatProductPrice } from "@/utils/labels";
-import { formatAmount, formatCurrency } from "@/utils/money";
+import { formatCurrency, formatWeight } from "@/utils/money";
 import { formatPhone } from "@/utils/phone";
 
 export function OrderDetailPage() {
@@ -140,7 +140,7 @@ export function OrderDetailPage() {
                   {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
                 </td>
                 <td>{item.quantity}</td>
-                <td>{item.finalWeight || item.estimatedWeight ? `${formatAmount(item.finalWeight || item.estimatedWeight)} kg` : "-"}{item.finalWeight ? "" : item.estimatedWeight ? " est." : ""}</td>
+                <td>{item.finalWeight || item.estimatedWeight ? `${formatWeight(item.finalWeight || item.estimatedWeight)} kg` : "-"}{item.finalWeight ? "" : item.estimatedWeight ? " est." : ""}</td>
                 <td>{formatProductPrice(item)}</td>
                 <td>{formatCurrency(item.subtotal)}{item.finalSubtotal == null && item.pricingType !== "UNIT" ? " *" : ""}</td>
               </tr>

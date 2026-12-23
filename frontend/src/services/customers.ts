@@ -50,7 +50,10 @@ export async function lookupCustomers(phone: string): Promise<Customer[]> {
   const needle = normalizePhone(phone);
   if (needle.length < 6) return [];
   const page = await listCustomers({ search: needle, size: 20 });
-  return page.items.filter((customer) => normalizePhone(customer.phone).includes(needle) || needle.includes(normalizePhone(customer.phone)));
+  return page.items.filter((customer) => {
+    const customerPhone = normalizePhone(customer.phone);
+    return customerPhone.length > 0 && (customerPhone.includes(needle) || needle.includes(customerPhone));
+  });
 }
 
 function customerBody(payload: CustomerWrite, existing?: Customer) {

@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -57,7 +58,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         assertEquals(null, settings.getAddress());
         assertEquals("Obrigado pela sua preferência!", settings.getReceiptFooter());
         assertEquals("ENC", settings.getOrderPrefix());
-        assertEquals("A4", settings.getDefaultPrintFormat());
+        assertEquals("MM80", settings.getDefaultPrintFormat());
         assertEquals(Boolean.TRUE, settings.getShowLogoOnReceipt());
         assertEquals(Boolean.TRUE, settings.getSeasonalOrdersEnabled());
         assertEquals(12, settings.getSeasonalStartMonth());
@@ -74,7 +75,7 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.businessName").value("Pastelaria Crocante"))
                 .andExpect(jsonPath("$.receiptFooter").value("Obrigado pela sua preferência!"))
                 .andExpect(jsonPath("$.orderPrefix").value("ENC"))
-                .andExpect(jsonPath("$.defaultPrintFormat").value("A4"))
+                .andExpect(jsonPath("$.defaultPrintFormat").value("MM80"))
                 .andExpect(jsonPath("$.showLogoOnReceipt").value(true))
                 .andExpect(jsonPath("$.seasonalOrdersEnabled").value(true))
                 .andExpect(jsonPath("$.seasonalStartMonth").value(12))
@@ -101,6 +102,51 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.content", hasSize(1)))
                 .andExpect(jsonPath("$.content[0].customerName").value("Aurora"))
                 .andExpect(jsonPath("$.content[0].notes").value("Nota papel N.º 3073."));
+    }
+
+    @Test
+    void orderAndCustomerCanBeSavedWithoutPhone() throws Exception {
+        MockHttpSession admin = login(ADMIN_USERNAME, ADMIN_PASSWORD);
+        long sonhos = productId("Sonhos");
+        String future = TimeUtils.now().plusDays(4).withNano(0).toString();
+
+        MvcResult created = mockMvc.perform(post("/api/orders")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"customerName":"Sem Telefone","customerPhone":"","pickupAt":"%s","items":[{"productId":%d,"quantity":1}]}
+                                """.formatted(future, sonhos)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.customerName").value("Sem Telefone"))
+                .andExpect(jsonPath("$.customerPhone").value(nullValue()))
+                .andExpect(jsonPath("$.customerId").value(nullValue()))
+                .andReturn();
+        long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        int version = objectMapper.readTree(created.getResponse().getContentAsString()).get("version").asInt();
+
+        mockMvc.perform(put("/api/orders/" + orderId)
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"customerName":"Sem Telefone","customerPhone":null,"pickupAt":"%s","version":%d,"items":[{"productId":%d,"quantity":2}]}
+                                """.formatted(future, version, sonhos)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customerPhone").value(nullValue()))
+                .andExpect(jsonPath("$.items[0].quantity", closeTo(2, 0.001)));
+
+        mockMvc.perform(post("/api/customers")
+                        .session(admin)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Cliente Sem Telefone","phone":""}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Cliente Sem Telefone"))
+                .andExpect(jsonPath("$.phone").value(nullValue()))
+                .andExpect(jsonPath("$.phoneNormalized").value(nullValue()));
     }
 
     @Test
