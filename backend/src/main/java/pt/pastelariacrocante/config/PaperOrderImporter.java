@@ -13,7 +13,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import pt.pastelariacrocante.dto.CreateOrderRequest;
 import pt.pastelariacrocante.dto.OrderItemRequest;
+import pt.pastelariacrocante.dto.UpdateOrderRequest;
 import pt.pastelariacrocante.entity.AppUser;
+import pt.pastelariacrocante.entity.OrderItem;
 import pt.pastelariacrocante.entity.Role;
 import pt.pastelariacrocante.repository.OrderRepository;
 import pt.pastelariacrocante.repository.ProductRepository;
@@ -29,7 +31,7 @@ import java.util.List;
 
 /**
  * Imports handwritten paper orders from {@code import/paper-orders.json}.
- * Idempotent: an existing paper slip number, or an existing order number when the slip has none, is skipped.
+ * Idempotent: an existing paper slip number is skipped. An existing order number without a slip number receives the slip number.
  */
 @Component
 @Profile("!test")
@@ -91,7 +93,10 @@ public class PaperOrderImporter implements ApplicationRunner {
                 skipped++;
                 continue;
             }
-            if (paperNumber == null && orderRepository.existsByOrderNumber(order.orderNumber())) {
+            if (orderRepository.existsByOrderNumber(order.orderNumber())) {
+                if (paperNumber != null) {
+                    attachPaperNumber(order.orderNumber(), order.notes());
+                }
                 skipped++;
                 continue;
             }
@@ -128,9 +133,52 @@ public class PaperOrderImporter implements ApplicationRunner {
 
             created++;
         }
+        restoreMissingFatias(principal);
         if (created > 0 || skipped > 0) {
             log.info("Paper order import finished: created={}, skippedExisting={}", created, skipped);
         }
+    }
+
+    private void attachPaperNumber(String orderNumber, String notes) {
+        orderRepository.findByOrderNumber(orderNumber).ifPresent((pt.pastelariacrocante.entity.Order existing) -> {
+            if (paperNumber(existing.getNotes()) != null) {
+                return;
+            }
+            existing.setNotes(notes);
+            orderRepository.save(existing);
+            log.info("Paper number added to existing order {}", orderNumber);
+        });
+    }
+
+    private void restoreMissingFatias(UserPrincipal principal) {
+        orderRepository.findFirstByNotesContaining("Nota papel N.º 3073").ifPresent((pt.pastelariacrocante.entity.Order order) -> {
+            boolean hasFatias = order.getItems().stream()
+                    .anyMatch(item -> "Fatias Douradas".equals(item.getProductName()));
+            if (hasFatias) {
+                return;
+            }
+            var fatias = productRepository.findByName("Fatias Douradas")
+                    .orElseThrow(() -> new IllegalStateException("Produto em falta para importação: Fatias Douradas"));
+            List<OrderItemRequest> items = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                items.add(new OrderItemRequest(
+                        item.getProduct().getId(),
+                        item.getQuantity(),
+                        item.getWeightKg(),
+                        item.getFinalWeightKg(),
+                        item.getNotes()));
+            }
+            items.add(new OrderItemRequest(fatias.getId(), new BigDecimal("12"), null, null, null));
+            orderService.update(order.getId(), new UpdateOrderRequest(
+                    order.getCustomer() == null ? null : order.getCustomer().getId(),
+                    order.getCustomerName(),
+                    order.getCustomerPhone(),
+                    order.getPickupAt(),
+                    "Nota papel N.º 3073. Pudim de Ovo riscado na nota (não importado).",
+                    items,
+                    order.getVersion().longValue()), principal, "paper-import");
+            log.info("Added 12 Fatias Douradas to paper order 3073");
+        });
     }
 
     private static String paperNumber(String notes) {

@@ -5,7 +5,7 @@
       "customerName": "Aurora Da Silva",
       "customerPhone": "939606415",
       "pickupAt": "2026-12-24T14:00:00",
-      "notes": "Nota papel N.º 3073. Pudim de Ovo e Fatias Douradas riscados na nota (não importados).",
+      "notes": "Nota papel N.º 3073. Pudim de Ovo riscado na nota (não importado).",
       "items": [
         {
           "product": "Bolo Rei Tradicional",
@@ -18,6 +18,12 @@
           "quantity": "1",
           "weightKg": "1.000",
           "notes": "Ananás e chantilly (morango) — como na nota"
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": null
         },
         {
           "product": "Sonhos",
@@ -65,7 +71,7 @@
       "customerName": "António",
       "customerPhone": "962871885",
       "pickupAt": "2026-12-24T12:00:00",
-      "notes": null,
+      "notes": "Nota papel N.º 3076.",
       "items": [
         {
           "product": "Tronco de Natal de Chocolate",
@@ -1335,6 +1341,90 @@
           "quantity": "2",
           "weightKg": "2.000",
           "notes": "Peso estimado 1 kg/un"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000054",
+      "customerName": "Alcinda",
+      "customerPhone": "919281236",
+      "pickupAt": "2026-12-24T10:30:00",
+      "notes": "Nota papel N.º 3068. Ano na nota 2024; usado 2026.",
+      "items": [
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "0.500",
+          "notes": "pequeno; peso estimado"
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "4",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Coscorões",
+          "quantity": "6",
+          "weightKg": null,
+          "notes": null
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000055",
+      "customerName": "Cristine Vieira",
+      "customerPhone": "961706712",
+      "pickupAt": "2026-12-24T10:00:00",
+      "notes": "Nota papel N.º 3042. Azevias: na nota está 13 e, ao lado, (12).",
+      "items": [
+        {
+          "product": "Lampreia",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        },
+        {
+          "product": "Bolo Rei Tradicional",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "12",
+          "weightKg": "0.900",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Azevias de Grão",
+          "quantity": "13",
+          "weightKg": null,
+          "notes": "Na nota: 13 (12)"
+        },
+        {
+          "product": "Fogaça",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Fatiadas; peso estimado"
+        },
+        {
+          "product": "Fatias Douradas",
+          "quantity": "8",
+          "weightKg": null,
+          "notes": null
         }
       ]
     }
