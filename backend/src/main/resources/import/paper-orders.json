@@ -63,6 +63,12 @@
           "quantity": "10",
           "weightKg": "1.000",
           "notes": "Qtd 10; peso estimado 1 kg (a confirmar)"
+        },
+        {
+          "product": "Fogaça",
+          "quantity": "2",
+          "weightKg": "0.800",
+          "notes": "Fatiadas; peso estimado (a confirmar)"
         }
       ]
     },
@@ -1467,6 +1473,66 @@
           "quantity": "1",
           "weightKg": "0.500",
           "notes": "pequeno; peso estimado 0,5 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000058",
+      "customerName": "Roquema",
+      "customerPhone": "967095419",
+      "pickupAt": "2026-12-24T08:00:00",
+      "notes": "Nota papel N.º 3135. «Batata Doce» registada como Azevias de Batata-Doce. «Startalado» registado como Bolo Estartalado.",
+      "items": [
+        {
+          "product": "Fatias Douradas",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Sonhos",
+          "quantity": "12",
+          "weightKg": "0.900",
+          "notes": "Peso estimado na importação (a confirmar)"
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "12",
+          "weightKg": null,
+          "notes": "Na nota: Batata Doce"
+        },
+        {
+          "product": "Bolo Estartalado",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        },
+        {
+          "product": "Pão de Jamón",
+          "quantity": "1",
+          "weightKg": "1.000",
+          "notes": "Peso estimado 1 kg"
+        }
+      ]
+    },
+    {
+      "orderNumber": "ENC-2026-000059",
+      "customerName": "Filomena",
+      "customerPhone": "966890717",
+      "pickupAt": "2026-12-24T12:00:00",
+      "notes": "Nota papel N.º 3136. Na nota: «Havendo Grão todas Grão».",
+      "items": [
+        {
+          "product": "Azevias de Grão",
+          "quantity": "3",
+          "weightKg": null,
+          "notes": null
+        },
+        {
+          "product": "Azevias de Batata-Doce",
+          "quantity": "3",
+          "weightKg": null,
+          "notes": null
         }
       ]
     }
