@@ -220,6 +220,25 @@ textarea.field-input {
     max-width: 8cm !important;
   }
 
+  /* Same receipt type for the printer, saved PDF, and RawBT print jobs. */
+  body.printing-receipt .receipt,
+  body.printing-receipt .receipt * {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    filter: none !important;
+    text-shadow: none !important;
+    -webkit-font-smoothing: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body.printing-receipt .receipt-rule {
+    border-top-color: #000000 !important;
+  }
+
   body.printing-production .app-shell,
   body.printing-production .no-print {
     display: none !important;
@@ -246,16 +265,32 @@ textarea.field-input {
 }
 
 .receipt {
-  color: #111;
+  color: #000000;
   background: #fff;
   margin: 0 auto;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  -webkit-font-smoothing: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.receipt,
+.receipt * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  text-shadow: none !important;
 }
 
 .receipt-58 {
   width: 58mm;
   padding: 2mm;
-  font-family: "Courier New", ui-monospace, monospace;
-  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: calc(11px * 1.1);
   line-height: 1.35;
 }
 
@@ -263,28 +298,28 @@ textarea.field-input {
   width: 8cm;
   max-width: 8cm;
   padding: 3mm;
-  font-family: "Courier New", ui-monospace, monospace;
-  font-size: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: calc(12px * 1.1);
   line-height: 1.35;
 }
 
 .receipt-a4 {
   width: 180mm;
   padding: 12mm 8mm;
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  font-size: 13px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: calc(13px * 1.1);
   line-height: 1.4;
 }
 
 .receipt-rule {
   border: 0;
-  border-top: 1px dashed #222;
+  border-top: 1px dashed #000000;
   margin: 8px 0;
 }
 
 .receipt-pickup {
   font-size: 1.35em;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 4px 0;
 }
