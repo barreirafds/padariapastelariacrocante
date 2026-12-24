@@ -140,7 +140,7 @@ export function AppLayout() {
         </div>
       )}
 
-      <div className={cn("md:pl-[260px]", collapsed && "md:pl-[84px]")}>
+      <div className={collapsed ? "md:pl-[84px]" : "md:pl-[260px]"}>
         <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-cream/95 px-4 py-3 backdrop-blur md:hidden">
           <button type="button" className="rounded-xl border border-line bg-white p-2" onClick={() => setMobileOpen(true)} aria-label="Abrir menu">
             <Menu className="h-5 w-5" />
