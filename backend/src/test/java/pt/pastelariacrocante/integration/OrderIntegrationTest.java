@@ -199,8 +199,8 @@ class OrderIntegrationTest extends IntegrationTestSupport {
         long broa = productId("Broa Castelar");
         String future = TimeUtils.now().plusDays(1).withNano(0).toString();
 
-        assertDeposit(admin, broa, "2", 40.00, false, 0);
-        assertDeposit(admin, broa, "2.5", 50.00, false, 0);
+        assertDeposit(admin, broa, "2", 43.00, false, 0);
+        assertDeposit(admin, broa, "2.5", 53.75, true, 26.88);
 
         MvcResult created = mockMvc.perform(post("/api/orders")
                         .session(admin)
@@ -210,9 +210,9 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                                 {"productId":%d,"weightKg":3}
                                 """.formatted(broa))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.total", closeTo(60.00, 0.001)))
+                .andExpect(jsonPath("$.total", closeTo(64.50, 0.001)))
                 .andExpect(jsonPath("$.depositRequired").value(true))
-                .andExpect(jsonPath("$.depositAmount", closeTo(30.00, 0.001)))
+                .andExpect(jsonPath("$.depositAmount", closeTo(32.25, 0.001)))
                 .andReturn();
         long orderId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
         int version = objectMapper.readTree(created.getResponse().getContentAsString()).get("version").asInt();
@@ -236,12 +236,12 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"amount":30.00,"method":"MB_WAY","version":%d}
+                                {"amount":32.25,"method":"MB_WAY","version":%d}
                                 """.formatted(preparingVersion)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentStatus").value("PARTIALLY_PAID"))
-                .andExpect(jsonPath("$.amountPaid", closeTo(30.00, 0.001)))
-                .andExpect(jsonPath("$.balance", closeTo(30.00, 0.001)))
+                .andExpect(jsonPath("$.amountPaid", closeTo(32.25, 0.001)))
+                .andExpect(jsonPath("$.balance", closeTo(32.25, 0.001)))
                 .andReturn();
         int paidVersion = objectMapper.readTree(partial.getResponse().getContentAsString()).get("version").asInt();
 
@@ -254,13 +254,13 @@ class OrderIntegrationTest extends IntegrationTestSupport {
                                 """.formatted(paidVersion)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"))
-                .andExpect(jsonPath("$.amountPaid", closeTo(60.00, 0.001)))
+                .andExpect(jsonPath("$.amountPaid", closeTo(64.50, 0.001)))
                 .andExpect(jsonPath("$.balance", closeTo(0, 0.001)))
                 .andExpect(jsonPath("$.payments", hasSize(3)))
                 .andExpect(jsonPath("$.payments[1].transactionType").value("PAYMENT"))
                 .andExpect(jsonPath("$.payments[1].amount", closeTo(50.00, 0.001)))
                 .andExpect(jsonPath("$.payments[2].transactionType").value("REFUND"))
-                .andExpect(jsonPath("$.payments[2].amount", closeTo(20.00, 0.001)));
+                .andExpect(jsonPath("$.payments[2].amount", closeTo(17.75, 0.001)));
     }
 
     @Test
