@@ -110,16 +110,16 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
                                 {"productId":%d,"quantity":2,"weightKg":3,"finalWeightKg":4}
                                 """.formatted(broa))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.total", closeTo(80.00, 0.001)))
+                .andExpect(jsonPath("$.total", closeTo(86.00, 0.001)))
                 .andExpect(jsonPath("$.depositRequired").value(true))
-                .andExpect(jsonPath("$.depositAmount", closeTo(40.00, 0.001)))
+                .andExpect(jsonPath("$.depositAmount", closeTo(43.00, 0.001)))
                 .andExpect(jsonPath("$.items[0].quantity", closeTo(2.0, 0.001)))
                 .andExpect(jsonPath("$.items[0].weightKg", closeTo(4.0, 0.001)))
                 .andExpect(jsonPath("$.items[0].estimatedWeightKg", closeTo(3.0, 0.001)))
                 .andExpect(jsonPath("$.items[0].finalWeightKg", closeTo(4.0, 0.001)))
-                .andExpect(jsonPath("$.items[0].estimatedSubtotal", closeTo(60.00, 0.001)))
-                .andExpect(jsonPath("$.items[0].finalSubtotal", closeTo(80.00, 0.001)))
-                .andExpect(jsonPath("$.items[0].lineTotal", closeTo(80.00, 0.001)))
+                .andExpect(jsonPath("$.items[0].estimatedSubtotal", closeTo(64.50, 0.001)))
+                .andExpect(jsonPath("$.items[0].finalSubtotal", closeTo(86.00, 0.001)))
+                .andExpect(jsonPath("$.items[0].lineTotal", closeTo(86.00, 0.001)))
                 .andReturn();
         JsonNode order = objectMapper.readTree(created.getResponse().getContentAsString());
         long orderId = order.get("id").asLong();
@@ -130,7 +130,7 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"amount":80.00,"method":"CASH","version":%d}
+                                {"amount":86.00,"method":"CASH","version":%d}
                                 """.formatted(version)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"))
@@ -145,13 +145,13 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
                                 {"customerName":"Carlos","pickupAt":"%s","items":[{"productId":%d,"quantity":2,"weightKg":3,"finalWeightKg":2}],"version":%d}
                                 """.formatted(pickup, broa, paidVersion)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.total", closeTo(40.00, 0.001)))
-                .andExpect(jsonPath("$.amountPaid", closeTo(40.00, 0.001)))
+                .andExpect(jsonPath("$.total", closeTo(43.00, 0.001)))
+                .andExpect(jsonPath("$.amountPaid", closeTo(43.00, 0.001)))
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"))
                 .andExpect(jsonPath("$.depositRequired").value(false))
-                .andExpect(jsonPath("$.items[0].estimatedSubtotal", closeTo(60.00, 0.001)))
-                .andExpect(jsonPath("$.items[0].finalSubtotal", closeTo(40.00, 0.001)))
-                .andExpect(jsonPath("$.items[0].lineTotal", closeTo(40.00, 0.001)))
+                .andExpect(jsonPath("$.items[0].estimatedSubtotal", closeTo(64.50, 0.001)))
+                .andExpect(jsonPath("$.items[0].finalSubtotal", closeTo(43.00, 0.001)))
+                .andExpect(jsonPath("$.items[0].lineTotal", closeTo(43.00, 0.001)))
                 .andReturn();
         JsonNode settled = objectMapper.readTree(mockMvc.perform(get("/api/orders/" + orderId).session(admin))
                 .andExpect(status().isOk())
@@ -161,7 +161,7 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
         boolean refunded = false;
         for (JsonNode payment : settled.get("payments")) {
             if ("REFUND".equals(payment.get("transactionType").asText())
-                    && payment.get("amount").decimalValue().compareTo(new BigDecimal("40.00")) == 0) {
+                    && payment.get("amount").decimalValue().compareTo(new BigDecimal("43.00")) == 0) {
                 refunded = true;
             }
         }
@@ -200,15 +200,17 @@ class ExtensionsIntegrationTest extends IntegrationTestSupport {
 
             mockMvc.perform(get("/api/products/" + broa + "/price-history").session(admin))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$[0].previousPricePerKg", closeTo(20.00, 0.001)))
+                    .andExpect(jsonPath("$[0].previousPricePerKg", closeTo(21.50, 0.001)))
                     .andExpect(jsonPath("$[0].newPricePerKg", closeTo(22.00, 0.001)))
                     .andExpect(jsonPath("$[0].previousPricingType").value("WEIGHT"))
                     .andExpect(jsonPath("$[0].newPricingType").value("WEIGHT"))
                     .andExpect(jsonPath("$[0].changedBy").value("Administrador"))
-                    .andExpect(jsonPath("$.length()").value(1));
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[1].previousPricePerKg", closeTo(20.00, 0.001)))
+                    .andExpect(jsonPath("$[1].newPricePerKg", closeTo(21.50, 0.001)));
         } finally {
             Product product = productRepository.findByName("Broa Castelar").orElseThrow();
-            product.setPricePerKg(new BigDecimal("20.00"));
+            product.setPricePerKg(new BigDecimal("21.50"));
             product.setDescription(null);
             product.setImageUrl(null);
             productRepository.saveAndFlush(product);
