@@ -96,7 +96,7 @@ export function ReceiptDocument({
       {!production && <p className="mt-2">Funcionário: {order.createdByName}</p>}
       <hr className="receipt-rule" />
       {!production && settings.receiptFooter && <p className="text-center">{settings.receiptFooter}</p>}
-      <p className="mt-2 text-center font-semibold">Este documento não serve de fatura.</p>
+      <p className="mt-2 text-center font-bold">Este documento não serve de fatura.</p>
     </article>
   );
 }

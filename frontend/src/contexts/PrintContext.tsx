@@ -21,6 +21,35 @@ interface PrintContextValue {
 
 const PrintContext = createContext<PrintContextValue | null>(null);
 
+function receiptPageCss(request: PrintRequest): string {
+  const customerReceipt = request.copies.includes(ReceiptCopyValue.CUSTOMER) || request.format === PrintFormatValue.MM80;
+  if (!customerReceipt && request.format === PrintFormatValue.A4) {
+    return "@page { size: A4; margin: 10mm; }";
+  }
+  const width = customerReceipt || request.format !== PrintFormatValue.MM58 ? "8cm" : "58mm";
+  const root = document.querySelector<HTMLElement>(".print-root");
+  const pages = [...document.querySelectorAll<HTMLElement>(".print-root .receipt-page")];
+  if (!root || pages.length === 0) {
+    return `@page { size: ${width} 200mm; margin: 0; }`;
+  }
+  const previous = root.getAttribute("style");
+  root.style.display = "block";
+  root.style.position = "absolute";
+  root.style.left = "-10000px";
+  root.style.top = "0";
+  root.style.width = width;
+  const rules = pages.map((page, index) => {
+    const name = `receipt-sheet-${index}`;
+    page.style.setProperty("page", name);
+    // A few extra pixels keep the last line on the same sheet after print rounding.
+    const height = Math.max(1, Math.ceil(page.scrollHeight) + 24);
+    return `@page ${name} { size: ${width} ${height}px; margin: 0; }`;
+  });
+  if (previous == null) root.removeAttribute("style");
+  else root.setAttribute("style", previous);
+  return rules.join("\n");
+}
+
 export function PrintProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
   const [request, setRequest] = useState<PrintRequest | null>(null);
@@ -63,12 +92,6 @@ export function PrintProvider({ children }: { children: ReactNode }) {
     document.body.classList.add("printing-receipt");
     const pageStyle = document.createElement("style");
     pageStyle.id = "receipt-page-size";
-    const customerReceipt = request.copies.includes(ReceiptCopyValue.CUSTOMER) || request.format === PrintFormatValue.MM80;
-    pageStyle.textContent = customerReceipt
-      ? "@page { size: 8cm auto; margin: 0; }"
-      : request.format === PrintFormatValue.MM58
-        ? "@page { size: 58mm auto; margin: 0; }"
-        : "@page { size: A4; margin: 10mm; }";
     document.head.appendChild(pageStyle);
 
     const cleanup = () => {
@@ -76,6 +99,9 @@ export function PrintProvider({ children }: { children: ReactNode }) {
       cleanedRef.current = true;
       document.body.classList.remove("printing-receipt");
       document.getElementById("receipt-page-size")?.remove();
+      document.querySelectorAll<HTMLElement>(".print-root .receipt-page").forEach((page) => {
+        page.style.removeProperty("page");
+      });
       document.title = previousTitle;
       printingRef.current = false;
       setRequest(null);
@@ -85,6 +111,8 @@ export function PrintProvider({ children }: { children: ReactNode }) {
     window.addEventListener("afterprint", cleanup);
 
     const timer = window.setTimeout(() => {
+      // Chromium ignores "size: 8cm auto", so the PDF/RawBT page must use a measured length.
+      pageStyle.textContent = receiptPageCss(request);
       window.print();
       // Fallback if afterprint never fires (some mobile browsers).
       window.setTimeout(cleanup, 1500);
